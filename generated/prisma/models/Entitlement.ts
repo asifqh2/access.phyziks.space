@@ -204,7 +204,7 @@ export type EntitlementGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type EntitlementGroupByOutputType = {
   id: string
   clerkUserId: string
-  orderId: string
+  orderId: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId: string | null
@@ -242,7 +242,7 @@ export type EntitlementWhereInput = {
   NOT?: Prisma.EntitlementWhereInput | Prisma.EntitlementWhereInput[]
   id?: Prisma.StringFilter<"Entitlement"> | string
   clerkUserId?: Prisma.StringFilter<"Entitlement"> | string
-  orderId?: Prisma.StringFilter<"Entitlement"> | string
+  orderId?: Prisma.StringNullableFilter<"Entitlement"> | string | null
   planId?: Prisma.StringFilter<"Entitlement"> | string
   scopeType?: Prisma.EnumEntitlementScopeFilter<"Entitlement"> | $Enums.EntitlementScope
   classId?: Prisma.StringNullableFilter<"Entitlement"> | string | null
@@ -256,7 +256,7 @@ export type EntitlementWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Entitlement"> | Date | string
   chapter?: Prisma.XOR<Prisma.ChapterNullableScalarRelationFilter, Prisma.ChapterWhereInput> | null
   class?: Prisma.XOR<Prisma.LmsClassNullableScalarRelationFilter, Prisma.LmsClassWhereInput> | null
-  order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectNullableScalarRelationFilter, Prisma.SubjectWhereInput> | null
 }
@@ -264,7 +264,7 @@ export type EntitlementWhereInput = {
 export type EntitlementOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   clerkUserId?: Prisma.SortOrder
-  orderId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   planId?: Prisma.SortOrder
   scopeType?: Prisma.SortOrder
   classId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -289,7 +289,7 @@ export type EntitlementWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.EntitlementWhereInput[]
   NOT?: Prisma.EntitlementWhereInput | Prisma.EntitlementWhereInput[]
   clerkUserId?: Prisma.StringFilter<"Entitlement"> | string
-  orderId?: Prisma.StringFilter<"Entitlement"> | string
+  orderId?: Prisma.StringNullableFilter<"Entitlement"> | string | null
   planId?: Prisma.StringFilter<"Entitlement"> | string
   scopeType?: Prisma.EnumEntitlementScopeFilter<"Entitlement"> | $Enums.EntitlementScope
   classId?: Prisma.StringNullableFilter<"Entitlement"> | string | null
@@ -303,7 +303,7 @@ export type EntitlementWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Entitlement"> | Date | string
   chapter?: Prisma.XOR<Prisma.ChapterNullableScalarRelationFilter, Prisma.ChapterWhereInput> | null
   class?: Prisma.XOR<Prisma.LmsClassNullableScalarRelationFilter, Prisma.LmsClassWhereInput> | null
-  order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectNullableScalarRelationFilter, Prisma.SubjectWhereInput> | null
 }, "id">
@@ -311,7 +311,7 @@ export type EntitlementWhereUniqueInput = Prisma.AtLeast<{
 export type EntitlementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   clerkUserId?: Prisma.SortOrder
-  orderId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   planId?: Prisma.SortOrder
   scopeType?: Prisma.SortOrder
   classId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -334,7 +334,7 @@ export type EntitlementScalarWhereWithAggregatesInput = {
   NOT?: Prisma.EntitlementScalarWhereWithAggregatesInput | Prisma.EntitlementScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Entitlement"> | string
   clerkUserId?: Prisma.StringWithAggregatesFilter<"Entitlement"> | string
-  orderId?: Prisma.StringWithAggregatesFilter<"Entitlement"> | string
+  orderId?: Prisma.StringNullableWithAggregatesFilter<"Entitlement"> | string | null
   planId?: Prisma.StringWithAggregatesFilter<"Entitlement"> | string
   scopeType?: Prisma.EnumEntitlementScopeWithAggregatesFilter<"Entitlement"> | $Enums.EntitlementScope
   classId?: Prisma.StringNullableWithAggregatesFilter<"Entitlement"> | string | null
@@ -360,7 +360,7 @@ export type EntitlementCreateInput = {
   updatedAt?: Date | string
   chapter?: Prisma.ChapterCreateNestedOneWithoutEntitlementsInput
   class?: Prisma.LmsClassCreateNestedOneWithoutEntitlementsInput
-  order: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
+  order?: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
   plan: Prisma.PlanCreateNestedOneWithoutEntitlementsInput
   subject?: Prisma.SubjectCreateNestedOneWithoutEntitlementsInput
 }
@@ -368,7 +368,7 @@ export type EntitlementCreateInput = {
 export type EntitlementUncheckedCreateInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId?: string | null
@@ -394,7 +394,7 @@ export type EntitlementUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapter?: Prisma.ChapterUpdateOneWithoutEntitlementsNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutEntitlementsNestedInput
-  order?: Prisma.OrderUpdateOneRequiredWithoutEntitlementsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutEntitlementsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutEntitlementsNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutEntitlementsNestedInput
 }
@@ -402,7 +402,7 @@ export type EntitlementUpdateInput = {
 export type EntitlementUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -419,7 +419,7 @@ export type EntitlementUncheckedUpdateInput = {
 export type EntitlementCreateManyInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId?: string | null
@@ -448,7 +448,7 @@ export type EntitlementUpdateManyMutationInput = {
 export type EntitlementUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -737,10 +737,6 @@ export type EnumEntitlementScopeFieldUpdateOperationsInput = {
   set?: $Enums.EntitlementScope
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type EnumEntitlementStatusFieldUpdateOperationsInput = {
   set?: $Enums.EntitlementStatus
 }
@@ -756,7 +752,7 @@ export type EntitlementCreateWithoutClassInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   chapter?: Prisma.ChapterCreateNestedOneWithoutEntitlementsInput
-  order: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
+  order?: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
   plan: Prisma.PlanCreateNestedOneWithoutEntitlementsInput
   subject?: Prisma.SubjectCreateNestedOneWithoutEntitlementsInput
 }
@@ -764,7 +760,7 @@ export type EntitlementCreateWithoutClassInput = {
 export type EntitlementUncheckedCreateWithoutClassInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   subjectId?: string | null
@@ -809,7 +805,7 @@ export type EntitlementScalarWhereInput = {
   NOT?: Prisma.EntitlementScalarWhereInput | Prisma.EntitlementScalarWhereInput[]
   id?: Prisma.StringFilter<"Entitlement"> | string
   clerkUserId?: Prisma.StringFilter<"Entitlement"> | string
-  orderId?: Prisma.StringFilter<"Entitlement"> | string
+  orderId?: Prisma.StringNullableFilter<"Entitlement"> | string | null
   planId?: Prisma.StringFilter<"Entitlement"> | string
   scopeType?: Prisma.EnumEntitlementScopeFilter<"Entitlement"> | $Enums.EntitlementScope
   classId?: Prisma.StringNullableFilter<"Entitlement"> | string | null
@@ -835,14 +831,14 @@ export type EntitlementCreateWithoutSubjectInput = {
   updatedAt?: Date | string
   chapter?: Prisma.ChapterCreateNestedOneWithoutEntitlementsInput
   class?: Prisma.LmsClassCreateNestedOneWithoutEntitlementsInput
-  order: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
+  order?: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
   plan: Prisma.PlanCreateNestedOneWithoutEntitlementsInput
 }
 
 export type EntitlementUncheckedCreateWithoutSubjectInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId?: string | null
@@ -892,7 +888,7 @@ export type EntitlementCreateWithoutChapterInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   class?: Prisma.LmsClassCreateNestedOneWithoutEntitlementsInput
-  order: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
+  order?: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
   plan: Prisma.PlanCreateNestedOneWithoutEntitlementsInput
   subject?: Prisma.SubjectCreateNestedOneWithoutEntitlementsInput
 }
@@ -900,7 +896,7 @@ export type EntitlementCreateWithoutChapterInput = {
 export type EntitlementUncheckedCreateWithoutChapterInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId?: string | null
@@ -951,14 +947,14 @@ export type EntitlementCreateWithoutPlanInput = {
   updatedAt?: Date | string
   chapter?: Prisma.ChapterCreateNestedOneWithoutEntitlementsInput
   class?: Prisma.LmsClassCreateNestedOneWithoutEntitlementsInput
-  order: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
+  order?: Prisma.OrderCreateNestedOneWithoutEntitlementsInput
   subject?: Prisma.SubjectCreateNestedOneWithoutEntitlementsInput
 }
 
 export type EntitlementUncheckedCreateWithoutPlanInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   scopeType: $Enums.EntitlementScope
   classId?: string | null
   subjectId?: string | null
@@ -1058,7 +1054,7 @@ export type EntitlementUpdateManyWithWhereWithoutOrderInput = {
 export type EntitlementCreateManyClassInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   subjectId?: string | null
@@ -1082,7 +1078,7 @@ export type EntitlementUpdateWithoutClassInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapter?: Prisma.ChapterUpdateOneWithoutEntitlementsNestedInput
-  order?: Prisma.OrderUpdateOneRequiredWithoutEntitlementsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutEntitlementsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutEntitlementsNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutEntitlementsNestedInput
 }
@@ -1090,7 +1086,7 @@ export type EntitlementUpdateWithoutClassInput = {
 export type EntitlementUncheckedUpdateWithoutClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1106,7 +1102,7 @@ export type EntitlementUncheckedUpdateWithoutClassInput = {
 export type EntitlementUncheckedUpdateManyWithoutClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1122,7 +1118,7 @@ export type EntitlementUncheckedUpdateManyWithoutClassInput = {
 export type EntitlementCreateManySubjectInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId?: string | null
@@ -1147,14 +1143,14 @@ export type EntitlementUpdateWithoutSubjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapter?: Prisma.ChapterUpdateOneWithoutEntitlementsNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutEntitlementsNestedInput
-  order?: Prisma.OrderUpdateOneRequiredWithoutEntitlementsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutEntitlementsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutEntitlementsNestedInput
 }
 
 export type EntitlementUncheckedUpdateWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1170,7 +1166,7 @@ export type EntitlementUncheckedUpdateWithoutSubjectInput = {
 export type EntitlementUncheckedUpdateManyWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1186,7 +1182,7 @@ export type EntitlementUncheckedUpdateManyWithoutSubjectInput = {
 export type EntitlementCreateManyChapterInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   planId: string
   scopeType: $Enums.EntitlementScope
   classId?: string | null
@@ -1210,7 +1206,7 @@ export type EntitlementUpdateWithoutChapterInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   class?: Prisma.LmsClassUpdateOneWithoutEntitlementsNestedInput
-  order?: Prisma.OrderUpdateOneRequiredWithoutEntitlementsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutEntitlementsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutEntitlementsNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutEntitlementsNestedInput
 }
@@ -1218,7 +1214,7 @@ export type EntitlementUpdateWithoutChapterInput = {
 export type EntitlementUncheckedUpdateWithoutChapterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1234,7 +1230,7 @@ export type EntitlementUncheckedUpdateWithoutChapterInput = {
 export type EntitlementUncheckedUpdateManyWithoutChapterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1250,7 +1246,7 @@ export type EntitlementUncheckedUpdateManyWithoutChapterInput = {
 export type EntitlementCreateManyPlanInput = {
   id?: string
   clerkUserId: string
-  orderId: string
+  orderId?: string | null
   scopeType: $Enums.EntitlementScope
   classId?: string | null
   subjectId?: string | null
@@ -1275,14 +1271,14 @@ export type EntitlementUpdateWithoutPlanInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapter?: Prisma.ChapterUpdateOneWithoutEntitlementsNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutEntitlementsNestedInput
-  order?: Prisma.OrderUpdateOneRequiredWithoutEntitlementsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutEntitlementsNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutEntitlementsNestedInput
 }
 
 export type EntitlementUncheckedUpdateWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1298,7 +1294,7 @@ export type EntitlementUncheckedUpdateWithoutPlanInput = {
 export type EntitlementUncheckedUpdateManyWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scopeType?: Prisma.EnumEntitlementScopeFieldUpdateOperationsInput | $Enums.EntitlementScope
   classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1394,7 +1390,7 @@ export type EntitlementSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   chapter?: boolean | Prisma.Entitlement$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Entitlement$classArgs<ExtArgs>
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Entitlement$orderArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.Entitlement$subjectArgs<ExtArgs>
 }, ExtArgs["result"]["entitlement"]>
@@ -1416,7 +1412,7 @@ export type EntitlementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   chapter?: boolean | Prisma.Entitlement$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Entitlement$classArgs<ExtArgs>
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Entitlement$orderArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.Entitlement$subjectArgs<ExtArgs>
 }, ExtArgs["result"]["entitlement"]>
@@ -1438,7 +1434,7 @@ export type EntitlementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   chapter?: boolean | Prisma.Entitlement$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Entitlement$classArgs<ExtArgs>
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Entitlement$orderArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.Entitlement$subjectArgs<ExtArgs>
 }, ExtArgs["result"]["entitlement"]>
@@ -1464,21 +1460,21 @@ export type EntitlementOmit<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type EntitlementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chapter?: boolean | Prisma.Entitlement$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Entitlement$classArgs<ExtArgs>
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Entitlement$orderArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.Entitlement$subjectArgs<ExtArgs>
 }
 export type EntitlementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chapter?: boolean | Prisma.Entitlement$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Entitlement$classArgs<ExtArgs>
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Entitlement$orderArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.Entitlement$subjectArgs<ExtArgs>
 }
 export type EntitlementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chapter?: boolean | Prisma.Entitlement$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Entitlement$classArgs<ExtArgs>
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Entitlement$orderArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.Entitlement$subjectArgs<ExtArgs>
 }
@@ -1488,14 +1484,14 @@ export type $EntitlementPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     chapter: Prisma.$ChapterPayload<ExtArgs> | null
     class: Prisma.$LmsClassPayload<ExtArgs> | null
-    order: Prisma.$OrderPayload<ExtArgs>
+    order: Prisma.$OrderPayload<ExtArgs> | null
     plan: Prisma.$PlanPayload<ExtArgs>
     subject: Prisma.$SubjectPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     clerkUserId: string
-    orderId: string
+    orderId: string | null
     planId: string
     scopeType: $Enums.EntitlementScope
     classId: string | null
@@ -1903,7 +1899,7 @@ export interface Prisma__EntitlementClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   chapter<T extends Prisma.Entitlement$chapterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entitlement$chapterArgs<ExtArgs>>): Prisma.Prisma__ChapterClient<runtime.Types.Result.GetResult<Prisma.$ChapterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   class<T extends Prisma.Entitlement$classArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entitlement$classArgs<ExtArgs>>): Prisma.Prisma__LmsClassClient<runtime.Types.Result.GetResult<Prisma.$LmsClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  order<T extends Prisma.Entitlement$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entitlement$orderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   plan<T extends Prisma.PlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subject<T extends Prisma.Entitlement$subjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entitlement$subjectArgs<ExtArgs>>): Prisma.Prisma__SubjectClient<runtime.Types.Result.GetResult<Prisma.$SubjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2385,6 +2381,25 @@ export type Entitlement$classArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.LmsClassInclude<ExtArgs> | null
   where?: Prisma.LmsClassWhereInput
+}
+
+/**
+ * Entitlement.order
+ */
+export type Entitlement$orderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
 }
 
 /**

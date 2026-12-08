@@ -2,11 +2,12 @@
 //
 // POST /api/studio/reorder
 //
-// Bulk-updates sortOrder for a list of topics OR subtopics in a single
-// Prisma transaction. Called after the user drops an item in the Studio.
+// Bulk-updates sortOrder for a list of topics, subtopics, worksheets, or
+// examQuestions in a single Prisma transaction. Called after the user drops
+// an item in the Studio.
 //
 // Body:
-//   { resource: 'topics' | 'subtopics', ids: string[] }
+//   { resource: 'topics' | 'subtopics' | 'worksheets' | 'examQuestions', ids: string[] }
 //
 // ids must be the complete ordered list for that parent — index 0 gets
 // sortOrder 0, index 1 gets sortOrder 1, etc.
@@ -18,7 +19,7 @@ import { prisma }       from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helpers';
 
 interface ReorderBody {
-  resource: 'topics' | 'subtopics' | 'examQuestions';
+  resource: 'topics' | 'subtopics' | 'worksheets' | 'examQuestions';
   ids:      string[];
 }
 
@@ -35,8 +36,8 @@ export async function POST(request: Request) {
 
   const { resource, ids } = body;
 
-  if (resource !== 'topics' && resource !== 'subtopics' && resource !== 'examQuestions')
-    return NextResponse.json({ error: 'resource must be topics, subtopics, or examQuestions.' }, { status: 400 });
+  if (resource !== 'topics' && resource !== 'subtopics' && resource !== 'worksheets' && resource !== 'examQuestions')
+    return NextResponse.json({ error: 'resource must be topics, subtopics, worksheets, or examQuestions.' }, { status: 400 });
 
   if (!Array.isArray(ids) || ids.length === 0)
     return NextResponse.json({ error: 'ids must be a non-empty array.' }, { status: 400 });
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
         ? prisma.topic.update({        where: { id }, data: { sortOrder: index } })
         : resource === 'subtopics'
         ? prisma.subtopic.update({     where: { id }, data: { sortOrder: index } })
+        : resource === 'worksheets'
+        ? prisma.worksheet.update({    where: { id }, data: { sortOrder: index } })
         : prisma.examQuestion.update({ where: { id }, data: { sortOrder: index } }),
     ),
   );

@@ -179,7 +179,6 @@ export default async function ConceptDetailPage({ params }: Props) {
         <div className="bg-white rounded-lg shadow-md p-8 mb-8">
           <MathRenderer
             content={post.content}
-            className="prose-headings:text-gray-900 prose-p:text-gray-700 prose-a:text-blue-600"
           />
         </div>
 

@@ -14,14 +14,15 @@
 //     – "Download Worksheet N" label convention enforced by sortOrder
 //   • All mutations call /api/admin/lms?resource=*
 //
-// Deliberately uses plain <textarea> for worksheet content (matching how description
-// is edited in the existing admin UI — no TipTap dependency in the admin page).
+// Deliberately uses AdvancedHTMLEditor for worksheet content and topic/subtopic
+// descriptions — supports SVG, LaTeX/KaTeX, callout boxes, code blocks, etc.
 
 import { useState, useEffect, useCallback } from 'react';
 import {
   X, Plus, Trash2, Save, ChevronDown, ChevronRight,
   Loader2, FileText,
 } from 'lucide-react';
+import AdvancedHTMLEditor from '@/components/AdvancedHTMLEditor';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -233,12 +234,9 @@ function WorksheetPanel({
               />
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Content (HTML)</label>
-                <textarea
+                <AdvancedHTMLEditor
                   value={editForm.content ?? ''}
-                  onChange={(e) => setEditForm({ ...editForm, content: e.target.value })}
-                  rows={6}
-                  className="w-full px-3 py-2 border rounded-lg text-xs font-mono text-gray-900 focus:ring-2 focus:ring-amber-400"
-                  placeholder="<p>Worksheet content as HTML…</p>"
+                  onChange={(v) => setEditForm({ ...editForm, content: v })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -326,12 +324,9 @@ function WorksheetPanel({
           />
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Content (HTML)</label>
-            <textarea
+            <AdvancedHTMLEditor
               value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              rows={5}
-              className="w-full px-3 py-2 border rounded-lg text-xs font-mono text-gray-900 focus:ring-2 focus:ring-amber-400"
-              placeholder="<p>Worksheet content as HTML…</p>"
+              onChange={setNewContent}
             />
           </div>
           {error && <p className="text-xs text-red-600">{error}</p>}
@@ -445,11 +440,9 @@ function SubtopicRow({
           <Field label="YouTube Video ID" value={form.youtubeVideoId} onChange={(v) => setForm({ ...form, youtubeVideoId: v })} placeholder="dQw4w9WgXcQ" />
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Description (HTML)</label>
-            <textarea
+            <AdvancedHTMLEditor
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              rows={4}
-              className="w-full px-3 py-2 border rounded-lg text-xs font-mono text-gray-900 focus:ring-2 focus:ring-indigo-500"
+              onChange={(v) => setForm({ ...form, description: v })}
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -604,11 +597,9 @@ function TopicRow({
           <Field label="YouTube Video ID" value={form.youtubeVideoId} onChange={(v) => setForm({ ...form, youtubeVideoId: v })} placeholder="dQw4w9WgXcQ" />
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Description (HTML)</label>
-            <textarea
+            <AdvancedHTMLEditor
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              rows={4}
-              className="w-full px-3 py-2 border rounded-lg text-xs font-mono text-gray-900 focus:ring-2 focus:ring-indigo-500"
+              onChange={(v) => setForm({ ...form, description: v })}
             />
           </div>
           <div className="grid grid-cols-2 gap-2 mt-2">

@@ -77,6 +77,16 @@ export type Worksheet = Prisma.WorksheetModel
  */
 export type Plan = Prisma.PlanModel
 /**
+ * Model PromoCode
+ * 
+ */
+export type PromoCode = Prisma.PromoCodeModel
+/**
+ * Model PromoCodePlan
+ * 
+ */
+export type PromoCodePlan = Prisma.PromoCodePlanModel
+/**
  * Model CompletePackageItem
  * 
  */

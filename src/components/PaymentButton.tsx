@@ -2,15 +2,13 @@
 
 // src/components/PaymentButton.tsx
 //
-// Payment button supporting Razorpay and Cashfree.
-// Shows a gateway selector before checkout.
+// Payment button supporting Razorpay checkout.
 
 import { useState, useEffect, useRef } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { formatPrice } from '@/lib/region';
-import GatewaySelector, { type PaymentGateway } from '@/components/GatewaySelector';
 import type { PlanData } from '@/types/lms';
 import type { ScopeSelection } from '@/components/ScopePicker';
 
@@ -34,14 +32,9 @@ interface RazorpaySuccessResponse {
   razorpay_signature:  string;
 }
 interface RazorpayInstance { open: () => void }
-interface CashfreeInstance {
-  checkout: (opts: { paymentSessionId: string; redirectTarget?: string }) => Promise<{ error?: { message: string }; redirect?: boolean; paymentDetails?: unknown }>;
-}
-
 declare global {
   interface Window {
     Razorpay?: new (o: RazorpayOptions) => RazorpayInstance;
-    Cashfree?:  (opts: { mode: string }) => CashfreeInstance;
   }
 }
 
@@ -55,6 +48,13 @@ interface PaymentButtonProps {
   className?:   string;
 }
 
+interface AppliedPromo {
+  code: string;
+  discountPercent: number;
+  discountPaise: number;
+  finalAmountPaise: number;
+}
+
 // ── SDK loaders ───────────────────────────────────────────────────────────────
 
 function loadRazorpaySDK(): Promise<void> {
@@ -64,17 +64,6 @@ function loadRazorpaySDK(): Promise<void> {
     s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.async = true;
     s.onload = () => resolve();
     s.onerror = () => reject(new Error('Failed to load Razorpay SDK.'));
-    document.body.appendChild(s);
-  });
-}
-
-function loadCashfreeSDK(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (window.Cashfree) { resolve(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'; s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Failed to load Cashfree SDK.'));
     document.body.appendChild(s);
   });
 }
@@ -96,8 +85,10 @@ export default function PaymentButton({
 
   const [loading,         setLoading]         = useState(false);
   const [error,           setError]           = useState('');
-  const [showGateway,     setShowGateway]     = useState(false);
-  const [selectedGateway, setSelectedGateway] = useState<PaymentGateway>('razorpay');
+  const [promoCode,       setPromoCode]       = useState('');
+  const [appliedPromo,    setAppliedPromo]    = useState<AppliedPromo | null>(null);
+  const [promoError,      setPromoError]      = useState('');
+  const [checkingPromo,   setCheckingPromo]   = useState(false);
 
   const pendingScopeRef = useRef<{
     classId?:    string;
@@ -111,6 +102,32 @@ export default function PaymentButton({
 
   const buttonLabel      = label ?? `Pay ${formatPrice(plan.pricePaise)}`;
   const defaultClassName = 'w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors';
+
+  async function applyPromoCode() {
+    setPromoError('');
+    setAppliedPromo(null);
+    if (!promoCode.trim()) {
+      setPromoError('Enter a promo code.');
+      return;
+    }
+
+    setCheckingPromo(true);
+    try {
+      const res = await fetch('/api/promos/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: promoCode, planId: plan.id }),
+      });
+      const data = await res.json() as AppliedPromo & { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Unable to validate promo code.');
+      setAppliedPromo(data);
+      setPromoCode(data.code);
+    } catch (err) {
+      setPromoError(err instanceof Error ? err.message : 'Unable to validate promo code.');
+    } finally {
+      setCheckingPromo(false);
+    }
+  }
 
   const needsPicker =
     (plan.scopeType === 'CHAPTER'      && !chapterId) ||
@@ -156,8 +173,7 @@ export default function PaymentButton({
           subjectIds: msg.selection.subjectIds,
           chapterIds: msg.selection.chapterIds,
         };
-        setLoading(false);
-        setShowGateway(true);
+        void startPayment(pendingScopeRef.current);
       } else if (msg.type === 'SCOPE_CANCELLED') {
         window.removeEventListener('message', handleMessage);
         clearInterval(pollId);
@@ -187,7 +203,6 @@ export default function PaymentButton({
     chapterIds?: string[];
   }) {
     setError('');
-    setShowGateway(false);
     setLoading(true);
 
     try {
@@ -196,7 +211,8 @@ export default function PaymentButton({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           planId:  plan.id,
-          gateway: selectedGateway,
+          gateway: 'razorpay',
+          ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
           ...(scope?.classId    ? { classId:    scope.classId    } : {}),
           ...(scope?.chapterId  ? { chapterId:  scope.chapterId  } : chapterId  ? { chapterId  } : {}),
           ...(scope?.subjectId  ? { subjectId:  scope.subjectId  } : subjectId  ? { subjectId  } : {}),
@@ -214,10 +230,17 @@ export default function PaymentButton({
         paymentSessionId?: string;
         orderId?:          string;
         appId?:            string;
+        ok?:               boolean;
+        redirectTo?:       string;
         error?:            string;
       };
 
       if (!res.ok) throw new Error(data.error ?? 'Failed to create payment order.');
+
+      if (data.gateway === 'free' && data.ok) {
+        router.push(data.redirectTo ?? '/dashboard?payment=success');
+        return;
+      }
 
       // ── Razorpay ───────────────────────────────────────────────────────────
       if (data.gateway === 'razorpay') {
@@ -261,28 +284,6 @@ export default function PaymentButton({
         return;
       }
 
-      // ── Cashfree ───────────────────────────────────────────────────────────
-      if (data.gateway === 'cashfree') {
-        if (!data.paymentSessionId || !data.orderId) throw new Error('Failed to create Cashfree order.');
-        await loadCashfreeSDK();
-        if (!window.Cashfree) throw new Error('Cashfree SDK failed to initialise. Please refresh.');
-
-        const env      = process.env.NEXT_PUBLIC_CASHFREE_ENVIRONMENT === 'PROD' ? 'production' : 'sandbox';
-        const cashfree = window.Cashfree({ mode: env });
-        const result   = await cashfree.checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: '_self' });
-
-        if (result?.error) throw new Error(result.error.message ?? 'Cashfree payment failed.');
-
-        const vRes  = await fetch('/api/payments/cashfree-verify', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId: data.orderId }),
-        });
-        const vData = await vRes.json() as { ok?: boolean; redirectTo?: string; error?: string };
-        if (!vRes.ok || !vData.ok) throw new Error(vData.error ?? 'Cashfree verification failed.');
-        router.push(vData.redirectTo ?? '/dashboard?payment=success');
-        return;
-      }
-
       throw new Error('Unknown gateway in server response.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Payment failed. Please try again.');
@@ -295,6 +296,10 @@ export default function PaymentButton({
   function handleClick() {
     setError('');
     if (!isLoaded) return;
+    if (promoCode.trim() && !appliedPromo) {
+      setPromoError('Apply the promo code before continuing.');
+      return;
+    }
     if (!isSignedIn) {
       router.push(`/sign-in?redirect_url=${encodeURIComponent(window.location.href)}`);
       return;
@@ -302,53 +307,45 @@ export default function PaymentButton({
     if (needsPicker) {
       openScopePicker();
     } else {
-      setShowGateway(true);
-    }
-  }
-
-  function handleGatewayConfirm() {
-    if (needsPicker && pendingScopeRef.current) {
-      void startPayment(pendingScopeRef.current);
-    } else {
       void startPayment();
     }
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  if (showGateway && !loading) {
-    return (
-      <div className="w-full space-y-3">
-        <GatewaySelector selected={selectedGateway} onChange={setSelectedGateway} disabled={loading} />
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={handleGatewayConfirm}
-            disabled={loading}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Continue to Pay'}
-          </button>
-          <button
-            type="button"
-            onClick={() => { setShowGateway(false); setError(''); }}
-            className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            Cancel
-          </button>
-        </div>
-        {error && (
-          <div role="alert" className="flex items-center gap-1.5 text-sm text-red-600">
-            <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-            {error}
-          </div>
-        )}
-      </div>
-    );
-  }
-
   return (
     <>
+      <div className="mb-2 space-y-1.5">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={promoCode}
+            onChange={(event) => {
+              setPromoCode(event.target.value.toUpperCase());
+              setAppliedPromo(null);
+              setPromoError('');
+            }}
+            placeholder="Promo code"
+            aria-label={`Promo code for ${plan.name}`}
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase text-slate-900 placeholder:normal-case placeholder:text-slate-400"
+            disabled={loading || checkingPromo}
+          />
+          <button
+            type="button"
+            onClick={applyPromoCode}
+            disabled={loading || checkingPromo}
+            className="rounded-lg border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-60"
+          >
+            {checkingPromo ? 'Checking…' : appliedPromo ? 'Applied' : 'Apply'}
+          </button>
+        </div>
+        {appliedPromo && (
+          <p className="text-xs font-medium text-emerald-700">
+            {appliedPromo.discountPercent}% off — save {formatPrice(appliedPromo.discountPaise)}. Pay {formatPrice(appliedPromo.finalAmountPaise)}.
+          </p>
+        )}
+        {promoError && <p role="alert" className="text-xs text-red-600">{promoError}</p>}
+      </div>
       <button
         type="button"
         onClick={handleClick}

@@ -404,6 +404,8 @@ export const ModelName = {
   Subtopic: 'Subtopic',
   Worksheet: 'Worksheet',
   Plan: 'Plan',
+  PromoCode: 'PromoCode',
+  PromoCodePlan: 'PromoCodePlan',
   CompletePackageItem: 'CompletePackageItem',
   Order: 'Order',
   Entitlement: 'Entitlement',
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "lmsClass" | "subject" | "chapter" | "topic" | "subtopic" | "worksheet" | "plan" | "completePackageItem" | "order" | "entitlement" | "legacyPaymentEntitlement" | "userProgress" | "user" | "post" | "exam" | "examQuestion" | "examAttempt" | "videoToken"
+    modelProps: "lmsClass" | "subject" | "chapter" | "topic" | "subtopic" | "worksheet" | "plan" | "promoCode" | "promoCodePlan" | "completePackageItem" | "order" | "entitlement" | "legacyPaymentEntitlement" | "userProgress" | "user" | "post" | "exam" | "examQuestion" | "examAttempt" | "videoToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -949,6 +951,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PlanCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PlanCountAggregateOutputType> | number
+        }
+      }
+    }
+    PromoCode: {
+      payload: Prisma.$PromoCodePayload<ExtArgs>
+      fields: Prisma.PromoCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromoCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromoCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>
+        }
+        findFirst: {
+          args: Prisma.PromoCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromoCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>
+        }
+        findMany: {
+          args: Prisma.PromoCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>[]
+        }
+        create: {
+          args: Prisma.PromoCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>
+        }
+        createMany: {
+          args: Prisma.PromoCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PromoCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>[]
+        }
+        delete: {
+          args: Prisma.PromoCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>
+        }
+        update: {
+          args: Prisma.PromoCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.PromoCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromoCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromoCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.PromoCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePayload>
+        }
+        aggregate: {
+          args: Prisma.PromoCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromoCode>
+        }
+        groupBy: {
+          args: Prisma.PromoCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromoCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromoCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromoCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    PromoCodePlan: {
+      payload: Prisma.$PromoCodePlanPayload<ExtArgs>
+      fields: Prisma.PromoCodePlanFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromoCodePlanFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromoCodePlanFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>
+        }
+        findFirst: {
+          args: Prisma.PromoCodePlanFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromoCodePlanFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>
+        }
+        findMany: {
+          args: Prisma.PromoCodePlanFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>[]
+        }
+        create: {
+          args: Prisma.PromoCodePlanCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>
+        }
+        createMany: {
+          args: Prisma.PromoCodePlanCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PromoCodePlanCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>[]
+        }
+        delete: {
+          args: Prisma.PromoCodePlanDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>
+        }
+        update: {
+          args: Prisma.PromoCodePlanUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>
+        }
+        deleteMany: {
+          args: Prisma.PromoCodePlanDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromoCodePlanUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromoCodePlanUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>[]
+        }
+        upsert: {
+          args: Prisma.PromoCodePlanUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromoCodePlanPayload>
+        }
+        aggregate: {
+          args: Prisma.PromoCodePlanAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromoCodePlan>
+        }
+        groupBy: {
+          args: Prisma.PromoCodePlanGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromoCodePlanGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromoCodePlanCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromoCodePlanCountAggregateOutputType> | number
         }
       }
     }
@@ -1925,6 +2075,29 @@ export const PlanScalarFieldEnum = {
 export type PlanScalarFieldEnum = (typeof PlanScalarFieldEnum)[keyof typeof PlanScalarFieldEnum]
 
 
+export const PromoCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  discountPercent: 'discountPercent',
+  expiresAt: 'expiresAt',
+  maxRedemptions: 'maxRedemptions',
+  redemptionCount: 'redemptionCount',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromoCodeScalarFieldEnum = (typeof PromoCodeScalarFieldEnum)[keyof typeof PromoCodeScalarFieldEnum]
+
+
+export const PromoCodePlanScalarFieldEnum = {
+  promoCodeId: 'promoCodeId',
+  planId: 'planId'
+} as const
+
+export type PromoCodePlanScalarFieldEnum = (typeof PromoCodePlanScalarFieldEnum)[keyof typeof PromoCodePlanScalarFieldEnum]
+
+
 export const CompletePackageItemScalarFieldEnum = {
   id: 'id',
   planId: 'planId',
@@ -1947,6 +2120,9 @@ export const OrderScalarFieldEnum = {
   chapterId: 'chapterId',
   metadata: 'metadata',
   amountPaise: 'amountPaise',
+  discountPaise: 'discountPaise',
+  promoCodeId: 'promoCodeId',
+  promoCode: 'promoCode',
   currency: 'currency',
   status: 'status',
   gatewayOrderId: 'gatewayOrderId',
@@ -2485,6 +2661,8 @@ export type GlobalOmitConfig = {
   subtopic?: Prisma.SubtopicOmit
   worksheet?: Prisma.WorksheetOmit
   plan?: Prisma.PlanOmit
+  promoCode?: Prisma.PromoCodeOmit
+  promoCodePlan?: Prisma.PromoCodePlanOmit
   completePackageItem?: Prisma.CompletePackageItemOmit
   order?: Prisma.OrderOmit
   entitlement?: Prisma.EntitlementOmit

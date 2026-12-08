@@ -128,7 +128,11 @@ export default async function CoursePage({
   // Then fire both the sidebar cache lookup and nothing else — the chapter
   // query itself is the only sequential dependency.
   const chapter = await prisma.chapter.findFirst({
-    where: { slug, isActive: true },
+    where: {
+      slug,
+      isActive: true,
+      subject: { isActive: true, class: { isActive: true } },
+    },
     include: {
       subject: { include: { class: true } },
       worksheets: {

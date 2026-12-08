@@ -283,6 +283,7 @@ export type PlanWhereInput = {
   completePackageItems?: Prisma.CompletePackageItemListRelationFilter
   entitlements?: Prisma.EntitlementListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  promoPlans?: Prisma.PromoCodePlanListRelationFilter
 }
 
 export type PlanOrderByWithRelationInput = {
@@ -302,6 +303,7 @@ export type PlanOrderByWithRelationInput = {
   completePackageItems?: Prisma.CompletePackageItemOrderByRelationAggregateInput
   entitlements?: Prisma.EntitlementOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
+  promoPlans?: Prisma.PromoCodePlanOrderByRelationAggregateInput
 }
 
 export type PlanWhereUniqueInput = Prisma.AtLeast<{
@@ -324,6 +326,7 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   completePackageItems?: Prisma.CompletePackageItemListRelationFilter
   entitlements?: Prisma.EntitlementListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  promoPlans?: Prisma.PromoCodePlanListRelationFilter
 }, "id" | "slug">
 
 export type PlanOrderByWithAggregationInput = {
@@ -383,6 +386,7 @@ export type PlanCreateInput = {
   completePackageItems?: Prisma.CompletePackageItemCreateNestedManyWithoutPlanInput
   entitlements?: Prisma.EntitlementCreateNestedManyWithoutPlanInput
   orders?: Prisma.OrderCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateInput = {
@@ -402,6 +406,7 @@ export type PlanUncheckedCreateInput = {
   completePackageItems?: Prisma.CompletePackageItemUncheckedCreateNestedManyWithoutPlanInput
   entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutPlanInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUpdateInput = {
@@ -421,6 +426,7 @@ export type PlanUpdateInput = {
   completePackageItems?: Prisma.CompletePackageItemUpdateManyWithoutPlanNestedInput
   entitlements?: Prisma.EntitlementUpdateManyWithoutPlanNestedInput
   orders?: Prisma.OrderUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateInput = {
@@ -440,6 +446,7 @@ export type PlanUncheckedUpdateInput = {
   completePackageItems?: Prisma.CompletePackageItemUncheckedUpdateManyWithoutPlanNestedInput
   entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutPlanNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanCreateManyInput = {
@@ -555,6 +562,20 @@ export type EnumPlanScopeTypeFieldUpdateOperationsInput = {
   set?: $Enums.PlanScopeType
 }
 
+export type PlanCreateNestedOneWithoutPromoPlansInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPromoPlansInput, Prisma.PlanUncheckedCreateWithoutPromoPlansInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPromoPlansInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneRequiredWithoutPromoPlansNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPromoPlansInput, Prisma.PlanUncheckedCreateWithoutPromoPlansInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPromoPlansInput
+  upsert?: Prisma.PlanUpsertWithoutPromoPlansInput
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutPromoPlansInput, Prisma.PlanUpdateWithoutPromoPlansInput>, Prisma.PlanUncheckedUpdateWithoutPromoPlansInput>
+}
+
 export type PlanCreateNestedOneWithoutCompletePackageItemsInput = {
   create?: Prisma.XOR<Prisma.PlanCreateWithoutCompletePackageItemsInput, Prisma.PlanUncheckedCreateWithoutCompletePackageItemsInput>
   connectOrCreate?: Prisma.PlanCreateOrConnectWithoutCompletePackageItemsInput
@@ -597,6 +618,98 @@ export type PlanUpdateOneRequiredWithoutEntitlementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutEntitlementsInput, Prisma.PlanUpdateWithoutEntitlementsInput>, Prisma.PlanUncheckedUpdateWithoutEntitlementsInput>
 }
 
+export type PlanCreateWithoutPromoPlansInput = {
+  id?: string
+  name: string
+  slug: string
+  scopeType: $Enums.PlanScopeType
+  pricePaise: number
+  currency?: string
+  durationDays?: number | null
+  isPermanent?: boolean
+  isActive?: boolean
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completePackageItems?: Prisma.CompletePackageItemCreateNestedManyWithoutPlanInput
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutPlanInput
+  orders?: Prisma.OrderCreateNestedManyWithoutPlanInput
+}
+
+export type PlanUncheckedCreateWithoutPromoPlansInput = {
+  id?: string
+  name: string
+  slug: string
+  scopeType: $Enums.PlanScopeType
+  pricePaise: number
+  currency?: string
+  durationDays?: number | null
+  isPermanent?: boolean
+  isActive?: boolean
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completePackageItems?: Prisma.CompletePackageItemUncheckedCreateNestedManyWithoutPlanInput
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutPlanInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type PlanCreateOrConnectWithoutPromoPlansInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPromoPlansInput, Prisma.PlanUncheckedCreateWithoutPromoPlansInput>
+}
+
+export type PlanUpsertWithoutPromoPlansInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutPromoPlansInput, Prisma.PlanUncheckedUpdateWithoutPromoPlansInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPromoPlansInput, Prisma.PlanUncheckedCreateWithoutPromoPlansInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutPromoPlansInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutPromoPlansInput, Prisma.PlanUncheckedUpdateWithoutPromoPlansInput>
+}
+
+export type PlanUpdateWithoutPromoPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeType?: Prisma.EnumPlanScopeTypeFieldUpdateOperationsInput | $Enums.PlanScopeType
+  pricePaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  durationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPermanent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completePackageItems?: Prisma.CompletePackageItemUpdateManyWithoutPlanNestedInput
+  entitlements?: Prisma.EntitlementUpdateManyWithoutPlanNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutPromoPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeType?: Prisma.EnumPlanScopeTypeFieldUpdateOperationsInput | $Enums.PlanScopeType
+  pricePaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  durationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPermanent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completePackageItems?: Prisma.CompletePackageItemUncheckedUpdateManyWithoutPlanNestedInput
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutPlanNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutPlanNestedInput
+}
+
 export type PlanCreateWithoutCompletePackageItemsInput = {
   id?: string
   name: string
@@ -613,6 +726,7 @@ export type PlanCreateWithoutCompletePackageItemsInput = {
   updatedAt?: Date | string
   entitlements?: Prisma.EntitlementCreateNestedManyWithoutPlanInput
   orders?: Prisma.OrderCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateWithoutCompletePackageItemsInput = {
@@ -631,6 +745,7 @@ export type PlanUncheckedCreateWithoutCompletePackageItemsInput = {
   updatedAt?: Date | string
   entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutPlanInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanCreateOrConnectWithoutCompletePackageItemsInput = {
@@ -665,6 +780,7 @@ export type PlanUpdateWithoutCompletePackageItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entitlements?: Prisma.EntitlementUpdateManyWithoutPlanNestedInput
   orders?: Prisma.OrderUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateWithoutCompletePackageItemsInput = {
@@ -683,6 +799,7 @@ export type PlanUncheckedUpdateWithoutCompletePackageItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutPlanNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanCreateWithoutOrdersInput = {
@@ -701,6 +818,7 @@ export type PlanCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   completePackageItems?: Prisma.CompletePackageItemCreateNestedManyWithoutPlanInput
   entitlements?: Prisma.EntitlementCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateWithoutOrdersInput = {
@@ -719,6 +837,7 @@ export type PlanUncheckedCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   completePackageItems?: Prisma.CompletePackageItemUncheckedCreateNestedManyWithoutPlanInput
   entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanCreateOrConnectWithoutOrdersInput = {
@@ -753,6 +872,7 @@ export type PlanUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completePackageItems?: Prisma.CompletePackageItemUpdateManyWithoutPlanNestedInput
   entitlements?: Prisma.EntitlementUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateWithoutOrdersInput = {
@@ -771,6 +891,7 @@ export type PlanUncheckedUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completePackageItems?: Prisma.CompletePackageItemUncheckedUpdateManyWithoutPlanNestedInput
   entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanCreateWithoutEntitlementsInput = {
@@ -789,6 +910,7 @@ export type PlanCreateWithoutEntitlementsInput = {
   updatedAt?: Date | string
   completePackageItems?: Prisma.CompletePackageItemCreateNestedManyWithoutPlanInput
   orders?: Prisma.OrderCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateWithoutEntitlementsInput = {
@@ -807,6 +929,7 @@ export type PlanUncheckedCreateWithoutEntitlementsInput = {
   updatedAt?: Date | string
   completePackageItems?: Prisma.CompletePackageItemUncheckedCreateNestedManyWithoutPlanInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutPlanInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanCreateOrConnectWithoutEntitlementsInput = {
@@ -841,6 +964,7 @@ export type PlanUpdateWithoutEntitlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completePackageItems?: Prisma.CompletePackageItemUpdateManyWithoutPlanNestedInput
   orders?: Prisma.OrderUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateWithoutEntitlementsInput = {
@@ -859,6 +983,7 @@ export type PlanUncheckedUpdateWithoutEntitlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completePackageItems?: Prisma.CompletePackageItemUncheckedUpdateManyWithoutPlanNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutPlanNestedInput
+  promoPlans?: Prisma.PromoCodePlanUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 
@@ -870,12 +995,14 @@ export type PlanCountOutputType = {
   completePackageItems: number
   entitlements: number
   orders: number
+  promoPlans: number
 }
 
 export type PlanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   completePackageItems?: boolean | PlanCountOutputTypeCountCompletePackageItemsArgs
   entitlements?: boolean | PlanCountOutputTypeCountEntitlementsArgs
   orders?: boolean | PlanCountOutputTypeCountOrdersArgs
+  promoPlans?: boolean | PlanCountOutputTypeCountPromoPlansArgs
 }
 
 /**
@@ -909,6 +1036,13 @@ export type PlanCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.OrderWhereInput
 }
 
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountPromoPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromoCodePlanWhereInput
+}
+
 
 export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -927,6 +1061,7 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   completePackageItems?: boolean | Prisma.Plan$completePackageItemsArgs<ExtArgs>
   entitlements?: boolean | Prisma.Plan$entitlementsArgs<ExtArgs>
   orders?: boolean | Prisma.Plan$ordersArgs<ExtArgs>
+  promoPlans?: boolean | Prisma.Plan$promoPlansArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["plan"]>
 
@@ -983,6 +1118,7 @@ export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   completePackageItems?: boolean | Prisma.Plan$completePackageItemsArgs<ExtArgs>
   entitlements?: boolean | Prisma.Plan$entitlementsArgs<ExtArgs>
   orders?: boolean | Prisma.Plan$ordersArgs<ExtArgs>
+  promoPlans?: boolean | Prisma.Plan$promoPlansArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -994,6 +1130,7 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     completePackageItems: Prisma.$CompletePackageItemPayload<ExtArgs>[]
     entitlements: Prisma.$EntitlementPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
+    promoPlans: Prisma.$PromoCodePlanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1406,6 +1543,7 @@ export interface Prisma__PlanClient<T, Null = never, ExtArgs extends runtime.Typ
   completePackageItems<T extends Prisma.Plan$completePackageItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$completePackageItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompletePackageItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   entitlements<T extends Prisma.Plan$entitlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$entitlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntitlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Plan$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  promoPlans<T extends Prisma.Plan$promoPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$promoPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromoCodePlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1910,6 +2048,30 @@ export type Plan$ordersArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * Plan.promoPlans
+ */
+export type Plan$promoPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromoCodePlan
+   */
+  select?: Prisma.PromoCodePlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromoCodePlan
+   */
+  omit?: Prisma.PromoCodePlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromoCodePlanInclude<ExtArgs> | null
+  where?: Prisma.PromoCodePlanWhereInput
+  orderBy?: Prisma.PromoCodePlanOrderByWithRelationInput | Prisma.PromoCodePlanOrderByWithRelationInput[]
+  cursor?: Prisma.PromoCodePlanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromoCodePlanScalarFieldEnum | Prisma.PromoCodePlanScalarFieldEnum[]
 }
 
 /**

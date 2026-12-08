@@ -26,17 +26,18 @@ import {
   Plus, Edit, Trash2, Eye, EyeOff, Search,
   Save, X, FileText, BookOpen, ShoppingBag,
   Key, Layers, ChevronDown, ChevronUp,
-  CheckCircle, Clock, AlertTriangle, Video,
+  CheckCircle, Clock, AlertTriangle, Video, TicketPercent,
 } from 'lucide-react';
 import { Post } from '@/types';
 import TopicEditor from './TopicEditor';
 import VideoUploadTab from './VideoUploadTab';
+import PromoCodesTab from './PromoCodesTab';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Tab = 'content' | 'plans' | 'orders' | 'entitlements' | 'lms' | 'video-upload';
+type Tab = 'content' | 'plans' | 'orders' | 'promos' | 'entitlements' | 'lms' | 'video-upload';
 
 interface Plan {
   id: string;
@@ -55,6 +56,9 @@ interface Order {
   clerkUserId: string;
   status: string;
   amountPaise: number;
+  currency: string;
+  discountPaise: number;
+  promoCode: string | null;
   gatewayOrderId: string;
   createdAt: string;
   plan: { name: string };
@@ -135,6 +139,7 @@ export default function AdminDashboard() {
                 { key: 'content',       label: 'Content',       icon: FileText },
                 { key: 'plans',         label: 'Plans',         icon: BookOpen },
                 { key: 'orders',        label: 'Orders',        icon: ShoppingBag },
+                { key: 'promos',        label: 'Promo Codes',   icon: TicketPercent },
                 { key: 'entitlements',  label: 'Entitlements',  icon: Key },
                 { key: 'lms',           label: 'LMS Structure', icon: Layers },
                 { key: 'video-upload',  label: 'Video Upload',  icon: Video },
@@ -161,6 +166,7 @@ export default function AdminDashboard() {
         {activeTab === 'content'       && <ContentTab />}
         {activeTab === 'plans'         && <PlansTab />}
         {activeTab === 'orders'        && <OrdersTab />}
+        {activeTab === 'promos'        && <PromoCodesTab />}
         {activeTab === 'entitlements'  && <EntitlementsTab />}
         {activeTab === 'lms'           && <LmsTab />}
         {activeTab === 'video-upload'  && <VideoUploadTab />}
@@ -520,6 +526,11 @@ function OrdersTab() {
   const [statusFilter, setStatusFilter] = useState('');
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [draftStatus, setDraftStatus] = useState('');
+  const [savingOrderId, setSavingOrderId] = useState<string | null>(null);
+  const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
   const PAGE_SIZE = 50;
 
   const fetchOrders = useCallback(async () => {
@@ -536,6 +547,46 @@ function OrdersTab() {
   }, [page, statusFilter]);
 
   useEffect(() => { fetchOrders(); }, [fetchOrders]);
+
+  async function updateOrderStatus(order: Order) {
+    setSavingOrderId(order.id);
+    setActionError('');
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: draftStatus }),
+      });
+      const data = await res.json() as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Unable to update order.');
+      setEditingOrderId(null);
+      await fetchOrders();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update order.');
+    } finally {
+      setSavingOrderId(null);
+    }
+  }
+
+  async function deleteOrder(order: Order) {
+    const warning = order.status === 'SUCCESS'
+      ? 'Delete this successful order? Its active entitlements will be revoked. This cannot be undone.'
+      : 'Delete this order? This cannot be undone.';
+    if (!window.confirm(warning)) return;
+
+    setDeletingOrderId(order.id);
+    setActionError('');
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}`, { method: 'DELETE' });
+      const data = await res.json() as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Unable to delete order.');
+      await fetchOrders();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to delete order.');
+    } finally {
+      setDeletingOrderId(null);
+    }
+  }
 
   const statusColors: Record<string, string> = {
     PENDING: 'bg-yellow-100 text-yellow-800',
@@ -554,6 +605,7 @@ function OrdersTab() {
           {['PENDING','SUCCESS','FAILED','REFUNDED','CANCELLED'].map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
+      {actionError && <p role="alert" className="mb-4 text-sm text-red-600">{actionError}</p>}
 
       {loading ? <div className="text-center py-12 text-gray-400">Loading…</div> : (
         <div className="bg-white rounded-xl border overflow-x-auto">
@@ -567,6 +619,7 @@ function OrdersTab() {
                 <th className="px-4 py-3 text-right">Amount</th>
                 <th className="px-4 py-3 text-left">Status</th>
                 <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -578,11 +631,74 @@ function OrdersTab() {
                   <td className="px-4 py-3 text-gray-600">
                     {order.chapter?.name ?? order.subject?.name ?? 'Complete'}
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold text-gray-900">₹{order.amountPaise / 100}</td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="font-semibold text-gray-900">{order.currency ?? 'AED'} {order.amountPaise / 100}</div>
+                    {order.promoCode && (
+                      <div className="text-xs font-medium text-emerald-700">
+                        {order.promoCode} · saved {order.currency ?? 'AED'} {order.discountPaise / 100}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusColors[order.status] ?? 'bg-gray-100 text-gray-700'}`}>{order.status}</span>
+                    {editingOrderId === order.id ? (
+                      <select
+                        value={draftStatus}
+                        onChange={(event) => setDraftStatus(event.target.value)}
+                        className="rounded border px-2 py-1 text-xs"
+                        aria-label={`New status for ${order.gatewayOrderId}`}
+                      >
+                        {['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED', 'CANCELLED'].map((status) => (
+                          <option key={status} value={status}>{status}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusColors[order.status] ?? 'bg-gray-100 text-gray-700'}`}>{order.status}</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs text-gray-500">{new Date(order.createdAt).toLocaleDateString('en-IN')}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-center gap-1">
+                      {editingOrderId === order.id ? (
+                        <>
+                          <button
+                            onClick={() => updateOrderStatus(order)}
+                            disabled={savingOrderId === order.id}
+                            className="rounded p-1.5 text-green-700 hover:bg-green-50 disabled:opacity-50"
+                            title="Save status"
+                            aria-label="Save order status"
+                          >
+                            <Save className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setEditingOrderId(null)}
+                            className="rounded p-1.5 text-gray-500 hover:bg-gray-100"
+                            title="Cancel"
+                            aria-label="Cancel order edit"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          onClick={() => { setEditingOrderId(order.id); setDraftStatus(order.status); }}
+                          className="rounded p-1.5 text-indigo-600 hover:bg-indigo-50"
+                          title="Update order status"
+                          aria-label="Update order status"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => deleteOrder(order)}
+                        disabled={deletingOrderId === order.id}
+                        className="rounded p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        title="Delete order"
+                        aria-label="Delete order"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -783,6 +899,17 @@ function LmsTab() {
     fetchLms();
   }
 
+  async function toggleSubjectActive(subject: LmsSubject) {
+    setSaving(true);
+    await fetch(`/api/admin/lms?resource=subjects&id=${subject.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isActive: !subject.isActive }),
+    });
+    setSaving(false);
+    fetchLms();
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-bold text-gray-900">LMS Structure</h2>
@@ -803,9 +930,26 @@ function LmsTab() {
                 <div className="border-t">
                   {cls.subjects.map((subj) => (
                     <div key={subj.id} className="border-b last:border-0">
-                      <div className="flex items-center gap-2 px-6 py-2.5 bg-slate-50">
+                      <div className={`flex items-center gap-2 px-6 py-2.5 ${subj.isActive ? 'bg-slate-50' : 'bg-red-50'}`}>
                         <span className="font-semibold text-sm text-slate-800">{subj.name}</span>
                         <span className="text-xs text-slate-400 font-mono">{subj.slug}</span>
+                        {!subj.isActive && (
+                          <span className="text-xs font-semibold text-red-600">Hidden</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => toggleSubjectActive(subj)}
+                          disabled={saving}
+                          className={`ml-auto inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full transition-colors disabled:opacity-60 ${
+                            subj.isActive
+                              ? 'bg-white border border-slate-200 text-slate-600 hover:border-red-300 hover:text-red-600'
+                              : 'bg-green-100 text-green-700 hover:bg-green-200'
+                          }`}
+                          title={subj.isActive ? 'Hide subject' : 'Show subject'}
+                        >
+                          {subj.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {subj.isActive ? 'Hide' : 'Show'}
+                        </button>
                       </div>
                       <ul className="divide-y divide-slate-100">
                         {subj.chapters.map((ch) => (

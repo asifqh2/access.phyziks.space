@@ -58,6 +58,8 @@ export const ModelName = {
   Subtopic: 'Subtopic',
   Worksheet: 'Worksheet',
   Plan: 'Plan',
+  PromoCode: 'PromoCode',
+  PromoCodePlan: 'PromoCodePlan',
   CompletePackageItem: 'CompletePackageItem',
   Order: 'Order',
   Entitlement: 'Entitlement',
@@ -207,6 +209,29 @@ export const PlanScalarFieldEnum = {
 export type PlanScalarFieldEnum = (typeof PlanScalarFieldEnum)[keyof typeof PlanScalarFieldEnum]
 
 
+export const PromoCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  discountPercent: 'discountPercent',
+  expiresAt: 'expiresAt',
+  maxRedemptions: 'maxRedemptions',
+  redemptionCount: 'redemptionCount',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromoCodeScalarFieldEnum = (typeof PromoCodeScalarFieldEnum)[keyof typeof PromoCodeScalarFieldEnum]
+
+
+export const PromoCodePlanScalarFieldEnum = {
+  promoCodeId: 'promoCodeId',
+  planId: 'planId'
+} as const
+
+export type PromoCodePlanScalarFieldEnum = (typeof PromoCodePlanScalarFieldEnum)[keyof typeof PromoCodePlanScalarFieldEnum]
+
+
 export const CompletePackageItemScalarFieldEnum = {
   id: 'id',
   planId: 'planId',
@@ -229,6 +254,9 @@ export const OrderScalarFieldEnum = {
   chapterId: 'chapterId',
   metadata: 'metadata',
   amountPaise: 'amountPaise',
+  discountPaise: 'discountPaise',
+  promoCodeId: 'promoCodeId',
+  promoCode: 'promoCode',
   currency: 'currency',
   status: 'status',
   gatewayOrderId: 'gatewayOrderId',

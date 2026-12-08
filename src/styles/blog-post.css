@@ -274,3 +274,204 @@ html {
     transform: none;
   }
 }
+
+/* ── Inline SVG safety ────────────────────────────────────────────────────── */
+/* SVGs without explicit width/height collapse in overflow containers */
+.prose svg, [data-math-rendered] svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/*
+ * Preserve SVG presentation-attribute colors (fill, stroke, stop-color …).
+ *
+ * Tailwind's prose plugin and global color rules cascade `color: #111827`
+ * into SVG elements. Browsers use this as `currentColor`, which overrides
+ * any fill/stroke that wasn't explicitly set.
+ *
+ * Fix: reset `color` to black on the SVG root. This makes currentColor = black
+ * (the SVG spec default), so elements without an explicit fill render black
+ * (correct) instead of the prose text color. JS (promoteSvgColors in
+ * ContentRenderer) then locks in all explicit fill/stroke attribute values
+ * as inline styles, which always beat any CSS cascade rule.
+ */
+.prose svg,
+[data-math-rendered] svg,
+[data-content-renderer] svg,
+.diagram-box svg,
+.figure-box svg,
+[data-svg-wrapper] svg {
+  color: black !important;
+}
+
+/* ── Figures & diagram boxes ──────────────────────────────────────────────── */
+figure {
+  margin: 1.5em 0 !important;
+  padding: 0 !important;
+  display: block;
+}
+figure img, figure svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+figcaption {
+  text-align: center !important;
+  font-style: italic !important;
+  font-size: 0.875rem !important;
+  color: #6b7280 !important;
+  margin-top: 0.5em !important;
+  line-height: 1.5 !important;
+}
+.diagram-box, .figure-box, .diagram-container {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 1.25em !important;
+  margin: 1.5em 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important;
+  overflow-x: auto;
+}
+.diagram-box svg, .figure-box svg, .diagram-container svg,
+.diagram-box img, .figure-box img, .diagram-container img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.diagram-caption-text, .diagram-caption {
+  font-size: 0.875rem !important;
+  color: #64748b !important;
+  margin-top: 0.75em !important;
+  text-align: center !important;
+  font-style: italic !important;
+  line-height: 1.5 !important;
+}
+.equation-box, .formula-box, .math-box, .formula-block {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 8px !important;
+  padding: 0.9em 1.2em !important;
+  margin: 1.25em 0 !important;
+  overflow-x: auto !important;
+  text-align: center !important;
+}
+.equation-box .katex-display,
+.formula-box .katex-display,
+.math-box .katex-display,
+.formula-block .katex-display { margin: 0 !important; }
+.derivation-box, .derivation-step {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 1.2em 1.4em !important;
+  margin: 1.25em 0 !important;
+}
+.derivation-box p, .derivation-step p,
+.derivation-box li, .derivation-step li { color: #334155 !important; }
+.concept-box {
+  background: #f0f9ff !important;
+  border-left: 4px solid #0284c7 !important;
+  padding: 1.1em 1.35em !important;
+  margin: 1.5em 0 !important;
+  border-radius: 0 8px 8px 0 !important;
+}
+.concept-box p, .concept-box li { color: #0c4a6e !important; }
+
+/* ── Callout boxes ─────────────────────────────────────────────────────────
+   !important is required to override Tailwind Prose's element-level rules
+   (e.g. .prose p { color: ... !important }) which would otherwise win.
+   ────────────────────────────────────────────────────────────────────────── */
+.callout-box {
+  border-radius: 8px !important;
+  padding: 14px 18px !important;
+  margin: 16px 0 !important;
+  border-left-width: 4px !important;
+  border-left-style: solid !important;
+}
+.callout-box,
+.callout-box p,
+.callout-box li,
+.callout-box div,
+.callout-box span { color: inherit !important; }
+.callout-title {
+  font-weight: 700 !important;
+  font-size: 0.875rem !important;
+  margin-bottom: 6px !important;
+  margin-top: 0 !important;
+}
+.callout-body { font-size: 0.9375rem !important; line-height: 1.65 !important; }
+
+.callout-info  { background: #eff6ff !important; border-left-color: #3b82f6 !important; color: #1e3a5f !important; }
+.callout-info  .callout-title { color: #1d4ed8 !important; }
+.callout-note  { background: #faf5ff !important; border-left-color: #8b5cf6 !important; color: #3b1f6e !important; }
+.callout-note  .callout-title { color: #7c3aed !important; }
+.callout-warning { background: #fffbeb !important; border-left-color: #f59e0b !important; color: #5c3d00 !important; }
+.callout-warning .callout-title { color: #d97706 !important; }
+.callout-tip   { background: #f0fdfa !important; border-left-color: #14b8a6 !important; color: #134e4a !important; }
+.callout-tip   .callout-title { color: #0d9488 !important; }
+.callout-danger { background: #fff1f2 !important; border-left-color: #ef4444 !important; color: #4c0519 !important; }
+.callout-danger .callout-title { color: #dc2626 !important; }
+.callout-success { background: #f0fdf4 !important; border-left-color: #22c55e !important; color: #14532d !important; }
+.callout-success .callout-title { color: #16a34a !important; }
+.callout-definition { background: #eef2ff !important; border-left-color: #6366f1 !important; color: #1e1b4b !important; }
+.callout-definition .callout-title { color: #4338ca !important; }
+.callout-example { background: #fff7ed !important; border-left-color: #f97316 !important; color: #431407 !important; }
+.callout-example .callout-title { color: #ea580c !important; }
+
+/* ── Decorative style blocks ──────────────────────────────────────────────── */
+.style-block { margin: 1.25em 0 !important; padding: 1em 1.25em !important; border-radius: 8px !important; }
+.style-block, .style-block p, .style-block li { color: inherit !important; }
+.dotted-blue   { border: 2.5px dotted #3b82f6 !important; background: #eff6ff !important; color: #1e40af !important; }
+.dotted-purple { border: 2.5px dotted #8b5cf6 !important; background: #faf5ff !important; color: #4c1d95 !important; }
+.dotted-green  { border: 2.5px dotted #22c55e !important; background: #f0fdf4 !important; color: #14532d !important; }
+.dashed-amber  { border: 2.5px dashed #f59e0b !important; background: #fffbeb !important; color: #78350f !important; }
+.dashed-red    { border: 2.5px dashed #ef4444 !important; background: #fff1f2 !important; color: #7f1d1d !important; }
+.gradient-ocean  { background: linear-gradient(135deg,#e0f2fe,#dbeafe,#ede9fe) !important; border-left: 4px solid #0284c7 !important; color: #0c4a6e !important; }
+.gradient-sunset { background: linear-gradient(135deg,#fff7ed,#fef3c7,#ffe4e6) !important; border-left: 4px solid #f97316 !important; color: #7c2d12 !important; }
+.gradient-forest { background: linear-gradient(135deg,#f0fdf4,#ecfdf5,#e0f2fe) !important; border-left: 4px solid #059669 !important; color: #064e3b !important; }
+.pull-quote {
+  border-left: 5px solid #7c3aed !important;
+  border-right: 5px solid #7c3aed !important;
+  background: linear-gradient(90deg,#faf5ff,#ffffff,#faf5ff) !important;
+  text-align: center !important;
+  font-size: 1.1em !important;
+  font-style: italic !important;
+  color: #4c1d95 !important;
+  padding: 1.25em 2em !important;
+}
+.highlight-band { background: linear-gradient(90deg,#fef08a,#fde68a) !important; border: 1px solid #fcd34d !important; color: #78350f !important; }
+.card-shadow    { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 4px 16px rgba(0,0,0,0.10) !important; color: #1e293b !important; }
+.mono-block     { background: #0f172a !important; border-radius: 8px !important; color: #e2e8f0 !important; font-family: 'JetBrains Mono','Fira Code',monospace !important; font-size: 0.9em !important; }
+.mono-block p   { color: #e2e8f0 !important; }
+
+/* ── Semantic / educational styles ───────────────────────────────────────── */
+.parchment { background:linear-gradient(135deg,#fdf6e3,#f5e6c8,#ede0b8) !important; border:1px solid #c9a96e !important; border-radius:4px !important; color:#3b2a1a !important; font-family:'Georgia','Times New Roman',serif !important; padding:1.4em 1.8em !important; box-shadow:inset 0 0 40px rgba(139,100,20,0.08),2px 2px 8px rgba(0,0,0,0.12) !important; line-height:1.8 !important; }
+.parchment p { color:#3b2a1a !important; }
+.sticky-note { background:linear-gradient(160deg,#fef9c3 60%,#fde68a 100%) !important; border-top:3px solid #f59e0b !important; border-radius:2px 8px 8px 8px !important; color:#1c1917 !important; padding:1.5em 1.4em 1.4em !important; box-shadow:3px 4px 12px rgba(0,0,0,0.15) !important; font-family:'Georgia',serif !important; line-height:1.75 !important; }
+.sticky-note p { color:#1c1917 !important; }
+.key-formula { background:linear-gradient(135deg,#1e1b4b,#312e81) !important; border:2px solid #6366f1 !important; border-radius:10px !important; color:#e0e7ff !important; padding:1.25em 1.75em !important; text-align:center !important; font-size:1.05em !important; box-shadow:0 0 20px rgba(99,102,241,0.25),0 4px 16px rgba(0,0,0,0.3) !important; line-height:1.8 !important; }
+.key-formula p { color:#e0e7ff !important; }
+.chalkboard { background:linear-gradient(160deg,#1a3a2a,#1f4433,#1a3a2a) !important; border:3px solid #2d5a3d !important; border-radius:6px !important; color:#f0ede8 !important; padding:1.4em 1.8em !important; box-shadow:inset 0 0 60px rgba(0,0,0,0.3) !important; font-family:'Georgia',serif !important; line-height:1.8 !important; text-shadow:0 0 8px rgba(255,255,255,0.15) !important; }
+.chalkboard p { color:#f0ede8 !important; }
+.neon-glow { background:#0d0d1a !important; border:1.5px solid #a855f7 !important; border-radius:8px !important; color:#e9d5ff !important; padding:1.2em 1.5em !important; box-shadow:0 0 12px rgba(168,85,247,0.4),0 0 30px rgba(168,85,247,0.15) !important; line-height:1.75 !important; }
+.neon-glow p { color:#e9d5ff !important; }
+.ribbon-left { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-left:8px solid #7c3aed !important; border-radius:0 10px 10px 0 !important; padding:1.1em 1.4em !important; box-shadow:-4px 0 0 #a78bfa,2px 4px 12px rgba(0,0,0,0.06) !important; color:#1e1b4b !important; line-height:1.75 !important; }
+.ribbon-left p { color:#1e1b4b !important; }
+.timeline-item { background:#f0f9ff !important; border-left:3px solid #0284c7 !important; border-radius:0 8px 8px 0 !important; color:#0c4a6e !important; padding:1em 1.25em 1em 1.75em !important; position:relative !important; }
+.timeline-item p { color:#0c4a6e !important; }
+.newspaper { background:#fffef7 !important; border:1px solid #d4c5a0 !important; border-top:4px double #8b7355 !important; border-radius:4px !important; padding:1.2em 1.5em !important; column-count:2 !important; column-gap:2em !important; column-rule:1px solid #d4c5a0 !important; font-family:'Georgia',serif !important; font-size:0.93em !important; color:#2c2416 !important; line-height:1.7 !important; }
+.newspaper p { color:#2c2416 !important; }
+.stamp-important { background:linear-gradient(135deg,#fff1f2,#ffe4e6) !important; border:2.5px solid #ef4444 !important; border-radius:8px !important; color:#7f1d1d !important; padding:1.1em 1.4em 1.1em 4.5em !important; position:relative !important; box-shadow:0 4px 16px rgba(239,68,68,0.1) !important; line-height:1.75 !important; }
+.stamp-important p { color:#7f1d1d !important; }
+
+@media (max-width: 768px) {
+  .callout-box { padding: 12px 14px !important; margin: 12px 0 !important; }
+  .callout-body { font-size: 0.875rem !important; }
+}

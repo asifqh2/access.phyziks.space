@@ -153,9 +153,36 @@ model Plan {
   completePackageItems CompletePackageItem[]
   entitlements         Entitlement[]
   orders               Order[]
+  promoPlans           PromoCodePlan[]
 
   @@index([isActive])
   @@index([scopeType])
+}
+
+model PromoCode {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  discountPercent Int
+  expiresAt       DateTime?
+  maxRedemptions  Int?
+  redemptionCount Int      @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  orders          Order[]
+  promoPlans      PromoCodePlan[]
+
+  @@index([isActive])
+}
+
+model PromoCodePlan {
+  promoCodeId String
+  planId      String
+  plan        Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+
+  @@id([promoCodeId, planId])
+  @@index([planId])
 }
 
 model CompletePackageItem {
@@ -186,6 +213,9 @@ model Order {
   chapterId        String?
   metadata         Json?
   amountPaise      Int
+  discountPaise    Int           @default(0)
+  promoCodeId      String?
+  promoCode        String?
   currency         String        @default("INR")
   status           OrderStatus   @default(PENDING)
   gatewayOrderId   String        @unique
@@ -197,18 +227,20 @@ model Order {
   chapter          Chapter?      @relation(fields: [chapterId], references: [id])
   class            LmsClass?     @relation(fields: [classId], references: [id])
   plan             Plan          @relation(fields: [planId], references: [id])
+  promo            PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
   subject          Subject?      @relation(fields: [subjectId], references: [id])
 
   @@index([clerkUserId])
   @@index([clerkUserId, status])
   @@index([gatewayOrderId])
+  @@index([promoCodeId])
   @@index([status])
 }
 
 model Entitlement {
   id          String            @id @default(cuid())
   clerkUserId String
-  orderId     String
+  orderId     String?
   planId      String
   scopeType   EntitlementScope
   classId     String?
@@ -222,7 +254,7 @@ model Entitlement {
   updatedAt   DateTime          @updatedAt
   chapter     Chapter?          @relation(fields: [chapterId], references: [id])
   class       LmsClass?         @relation(fields: [classId], references: [id])
-  order       Order             @relation(fields: [orderId], references: [id])
+  order       Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
   plan        Plan              @relation(fields: [planId], references: [id])
   subject     Subject?          @relation(fields: [subjectId], references: [id])
 

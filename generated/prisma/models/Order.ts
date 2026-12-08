@@ -28,10 +28,12 @@ export type AggregateOrder = {
 
 export type OrderAvgAggregateOutputType = {
   amountPaise: number | null
+  discountPaise: number | null
 }
 
 export type OrderSumAggregateOutputType = {
   amountPaise: number | null
+  discountPaise: number | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -42,6 +44,9 @@ export type OrderMinAggregateOutputType = {
   subjectId: string | null
   chapterId: string | null
   amountPaise: number | null
+  discountPaise: number | null
+  promoCodeId: string | null
+  promoCode: string | null
   currency: string | null
   status: $Enums.OrderStatus | null
   gatewayOrderId: string | null
@@ -59,6 +64,9 @@ export type OrderMaxAggregateOutputType = {
   subjectId: string | null
   chapterId: string | null
   amountPaise: number | null
+  discountPaise: number | null
+  promoCodeId: string | null
+  promoCode: string | null
   currency: string | null
   status: $Enums.OrderStatus | null
   gatewayOrderId: string | null
@@ -77,6 +85,9 @@ export type OrderCountAggregateOutputType = {
   chapterId: number
   metadata: number
   amountPaise: number
+  discountPaise: number
+  promoCodeId: number
+  promoCode: number
   currency: number
   status: number
   gatewayOrderId: number
@@ -90,10 +101,12 @@ export type OrderCountAggregateOutputType = {
 
 export type OrderAvgAggregateInputType = {
   amountPaise?: true
+  discountPaise?: true
 }
 
 export type OrderSumAggregateInputType = {
   amountPaise?: true
+  discountPaise?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -104,6 +117,9 @@ export type OrderMinAggregateInputType = {
   subjectId?: true
   chapterId?: true
   amountPaise?: true
+  discountPaise?: true
+  promoCodeId?: true
+  promoCode?: true
   currency?: true
   status?: true
   gatewayOrderId?: true
@@ -121,6 +137,9 @@ export type OrderMaxAggregateInputType = {
   subjectId?: true
   chapterId?: true
   amountPaise?: true
+  discountPaise?: true
+  promoCodeId?: true
+  promoCode?: true
   currency?: true
   status?: true
   gatewayOrderId?: true
@@ -139,6 +158,9 @@ export type OrderCountAggregateInputType = {
   chapterId?: true
   metadata?: true
   amountPaise?: true
+  discountPaise?: true
+  promoCodeId?: true
+  promoCode?: true
   currency?: true
   status?: true
   gatewayOrderId?: true
@@ -244,6 +266,9 @@ export type OrderGroupByOutputType = {
   chapterId: string | null
   metadata: runtime.JsonValue | null
   amountPaise: number
+  discountPaise: number
+  promoCodeId: string | null
+  promoCode: string | null
   currency: string
   status: $Enums.OrderStatus
   gatewayOrderId: string
@@ -285,6 +310,9 @@ export type OrderWhereInput = {
   chapterId?: Prisma.StringNullableFilter<"Order"> | string | null
   metadata?: Prisma.JsonNullableFilter<"Order">
   amountPaise?: Prisma.IntFilter<"Order"> | number
+  discountPaise?: Prisma.IntFilter<"Order"> | number
+  promoCodeId?: Prisma.StringNullableFilter<"Order"> | string | null
+  promoCode?: Prisma.StringNullableFilter<"Order"> | string | null
   currency?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFilter<"Order"> | string
@@ -296,6 +324,7 @@ export type OrderWhereInput = {
   chapter?: Prisma.XOR<Prisma.ChapterNullableScalarRelationFilter, Prisma.ChapterWhereInput> | null
   class?: Prisma.XOR<Prisma.LmsClassNullableScalarRelationFilter, Prisma.LmsClassWhereInput> | null
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
+  promo?: Prisma.XOR<Prisma.PromoCodeNullableScalarRelationFilter, Prisma.PromoCodeWhereInput> | null
   subject?: Prisma.XOR<Prisma.SubjectNullableScalarRelationFilter, Prisma.SubjectWhereInput> | null
 }
 
@@ -308,6 +337,9 @@ export type OrderOrderByWithRelationInput = {
   chapterId?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
+  promoCodeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  promoCode?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gatewayOrderId?: Prisma.SortOrder
@@ -319,6 +351,7 @@ export type OrderOrderByWithRelationInput = {
   chapter?: Prisma.ChapterOrderByWithRelationInput
   class?: Prisma.LmsClassOrderByWithRelationInput
   plan?: Prisma.PlanOrderByWithRelationInput
+  promo?: Prisma.PromoCodeOrderByWithRelationInput
   subject?: Prisma.SubjectOrderByWithRelationInput
 }
 
@@ -335,6 +368,9 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   chapterId?: Prisma.StringNullableFilter<"Order"> | string | null
   metadata?: Prisma.JsonNullableFilter<"Order">
   amountPaise?: Prisma.IntFilter<"Order"> | number
+  discountPaise?: Prisma.IntFilter<"Order"> | number
+  promoCodeId?: Prisma.StringNullableFilter<"Order"> | string | null
+  promoCode?: Prisma.StringNullableFilter<"Order"> | string | null
   currency?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   gatewayPaymentId?: Prisma.StringNullableFilter<"Order"> | string | null
@@ -345,6 +381,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   chapter?: Prisma.XOR<Prisma.ChapterNullableScalarRelationFilter, Prisma.ChapterWhereInput> | null
   class?: Prisma.XOR<Prisma.LmsClassNullableScalarRelationFilter, Prisma.LmsClassWhereInput> | null
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
+  promo?: Prisma.XOR<Prisma.PromoCodeNullableScalarRelationFilter, Prisma.PromoCodeWhereInput> | null
   subject?: Prisma.XOR<Prisma.SubjectNullableScalarRelationFilter, Prisma.SubjectWhereInput> | null
 }, "id" | "gatewayOrderId">
 
@@ -357,6 +394,9 @@ export type OrderOrderByWithAggregationInput = {
   chapterId?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
+  promoCodeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  promoCode?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gatewayOrderId?: Prisma.SortOrder
@@ -383,6 +423,9 @@ export type OrderScalarWhereWithAggregatesInput = {
   chapterId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   metadata?: Prisma.JsonNullableWithAggregatesFilter<"Order">
   amountPaise?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  discountPaise?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  promoCodeId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  promoCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   currency?: Prisma.StringWithAggregatesFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringWithAggregatesFilter<"Order"> | string
@@ -397,6 +440,8 @@ export type OrderCreateInput = {
   clerkUserId: string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -408,6 +453,7 @@ export type OrderCreateInput = {
   chapter?: Prisma.ChapterCreateNestedOneWithoutOrdersInput
   class?: Prisma.LmsClassCreateNestedOneWithoutOrdersInput
   plan: Prisma.PlanCreateNestedOneWithoutOrdersInput
+  promo?: Prisma.PromoCodeCreateNestedOneWithoutOrdersInput
   subject?: Prisma.SubjectCreateNestedOneWithoutOrdersInput
 }
 
@@ -420,6 +466,9 @@ export type OrderUncheckedCreateInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -435,6 +484,8 @@ export type OrderUpdateInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -446,6 +497,7 @@ export type OrderUpdateInput = {
   chapter?: Prisma.ChapterUpdateOneWithoutOrdersNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutOrdersNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrdersNestedInput
+  promo?: Prisma.PromoCodeUpdateOneWithoutOrdersNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutOrdersNestedInput
 }
 
@@ -458,6 +510,9 @@ export type OrderUncheckedUpdateInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -477,6 +532,9 @@ export type OrderCreateManyInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -491,6 +549,8 @@ export type OrderUpdateManyMutationInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -509,6 +569,9 @@ export type OrderUncheckedUpdateManyInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -537,6 +600,9 @@ export type OrderCountOrderByAggregateInput = {
   chapterId?: Prisma.SortOrder
   metadata?: Prisma.SortOrder
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
+  promoCodeId?: Prisma.SortOrder
+  promoCode?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gatewayOrderId?: Prisma.SortOrder
@@ -548,6 +614,7 @@ export type OrderCountOrderByAggregateInput = {
 
 export type OrderAvgOrderByAggregateInput = {
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -558,6 +625,9 @@ export type OrderMaxOrderByAggregateInput = {
   subjectId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
+  promoCodeId?: Prisma.SortOrder
+  promoCode?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gatewayOrderId?: Prisma.SortOrder
@@ -575,6 +645,9 @@ export type OrderMinOrderByAggregateInput = {
   subjectId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
+  promoCodeId?: Prisma.SortOrder
+  promoCode?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gatewayOrderId?: Prisma.SortOrder
@@ -586,11 +659,12 @@ export type OrderMinOrderByAggregateInput = {
 
 export type OrderSumOrderByAggregateInput = {
   amountPaise?: Prisma.SortOrder
+  discountPaise?: Prisma.SortOrder
 }
 
-export type OrderScalarRelationFilter = {
-  is?: Prisma.OrderWhereInput
-  isNot?: Prisma.OrderWhereInput
+export type OrderNullableScalarRelationFilter = {
+  is?: Prisma.OrderWhereInput | null
+  isNot?: Prisma.OrderWhereInput | null
 }
 
 export type OrderCreateNestedManyWithoutClassInput = {
@@ -761,6 +835,48 @@ export type OrderUncheckedUpdateManyWithoutPlanNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
+export type OrderCreateNestedManyWithoutPromoInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutPromoInput, Prisma.OrderUncheckedCreateWithoutPromoInput> | Prisma.OrderCreateWithoutPromoInput[] | Prisma.OrderUncheckedCreateWithoutPromoInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPromoInput | Prisma.OrderCreateOrConnectWithoutPromoInput[]
+  createMany?: Prisma.OrderCreateManyPromoInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUncheckedCreateNestedManyWithoutPromoInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutPromoInput, Prisma.OrderUncheckedCreateWithoutPromoInput> | Prisma.OrderCreateWithoutPromoInput[] | Prisma.OrderUncheckedCreateWithoutPromoInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPromoInput | Prisma.OrderCreateOrConnectWithoutPromoInput[]
+  createMany?: Prisma.OrderCreateManyPromoInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUpdateManyWithoutPromoNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutPromoInput, Prisma.OrderUncheckedCreateWithoutPromoInput> | Prisma.OrderCreateWithoutPromoInput[] | Prisma.OrderUncheckedCreateWithoutPromoInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPromoInput | Prisma.OrderCreateOrConnectWithoutPromoInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutPromoInput | Prisma.OrderUpsertWithWhereUniqueWithoutPromoInput[]
+  createMany?: Prisma.OrderCreateManyPromoInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutPromoInput | Prisma.OrderUpdateWithWhereUniqueWithoutPromoInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutPromoInput | Prisma.OrderUpdateManyWithWhereWithoutPromoInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
+export type OrderUncheckedUpdateManyWithoutPromoNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutPromoInput, Prisma.OrderUncheckedCreateWithoutPromoInput> | Prisma.OrderCreateWithoutPromoInput[] | Prisma.OrderUncheckedCreateWithoutPromoInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPromoInput | Prisma.OrderCreateOrConnectWithoutPromoInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutPromoInput | Prisma.OrderUpsertWithWhereUniqueWithoutPromoInput[]
+  createMany?: Prisma.OrderCreateManyPromoInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutPromoInput | Prisma.OrderUpdateWithWhereUniqueWithoutPromoInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutPromoInput | Prisma.OrderUpdateManyWithWhereWithoutPromoInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
 export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
@@ -771,10 +887,12 @@ export type OrderCreateNestedOneWithoutEntitlementsInput = {
   connect?: Prisma.OrderWhereUniqueInput
 }
 
-export type OrderUpdateOneRequiredWithoutEntitlementsNestedInput = {
+export type OrderUpdateOneWithoutEntitlementsNestedInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutEntitlementsInput, Prisma.OrderUncheckedCreateWithoutEntitlementsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutEntitlementsInput
   upsert?: Prisma.OrderUpsertWithoutEntitlementsInput
+  disconnect?: Prisma.OrderWhereInput | boolean
+  delete?: Prisma.OrderWhereInput | boolean
   connect?: Prisma.OrderWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutEntitlementsInput, Prisma.OrderUpdateWithoutEntitlementsInput>, Prisma.OrderUncheckedUpdateWithoutEntitlementsInput>
 }
@@ -784,6 +902,8 @@ export type OrderCreateWithoutClassInput = {
   clerkUserId: string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -794,6 +914,7 @@ export type OrderCreateWithoutClassInput = {
   entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrderInput
   chapter?: Prisma.ChapterCreateNestedOneWithoutOrdersInput
   plan: Prisma.PlanCreateNestedOneWithoutOrdersInput
+  promo?: Prisma.PromoCodeCreateNestedOneWithoutOrdersInput
   subject?: Prisma.SubjectCreateNestedOneWithoutOrdersInput
 }
 
@@ -805,6 +926,9 @@ export type OrderUncheckedCreateWithoutClassInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -853,6 +977,9 @@ export type OrderScalarWhereInput = {
   chapterId?: Prisma.StringNullableFilter<"Order"> | string | null
   metadata?: Prisma.JsonNullableFilter<"Order">
   amountPaise?: Prisma.IntFilter<"Order"> | number
+  discountPaise?: Prisma.IntFilter<"Order"> | number
+  promoCodeId?: Prisma.StringNullableFilter<"Order"> | string | null
+  promoCode?: Prisma.StringNullableFilter<"Order"> | string | null
   currency?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFilter<"Order"> | string
@@ -867,6 +994,8 @@ export type OrderCreateWithoutSubjectInput = {
   clerkUserId: string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -878,6 +1007,7 @@ export type OrderCreateWithoutSubjectInput = {
   chapter?: Prisma.ChapterCreateNestedOneWithoutOrdersInput
   class?: Prisma.LmsClassCreateNestedOneWithoutOrdersInput
   plan: Prisma.PlanCreateNestedOneWithoutOrdersInput
+  promo?: Prisma.PromoCodeCreateNestedOneWithoutOrdersInput
 }
 
 export type OrderUncheckedCreateWithoutSubjectInput = {
@@ -888,6 +1018,9 @@ export type OrderUncheckedCreateWithoutSubjectInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -929,6 +1062,8 @@ export type OrderCreateWithoutChapterInput = {
   clerkUserId: string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -939,6 +1074,7 @@ export type OrderCreateWithoutChapterInput = {
   entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrderInput
   class?: Prisma.LmsClassCreateNestedOneWithoutOrdersInput
   plan: Prisma.PlanCreateNestedOneWithoutOrdersInput
+  promo?: Prisma.PromoCodeCreateNestedOneWithoutOrdersInput
   subject?: Prisma.SubjectCreateNestedOneWithoutOrdersInput
 }
 
@@ -950,6 +1086,9 @@ export type OrderUncheckedCreateWithoutChapterInput = {
   subjectId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -991,6 +1130,8 @@ export type OrderCreateWithoutPlanInput = {
   clerkUserId: string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1001,6 +1142,7 @@ export type OrderCreateWithoutPlanInput = {
   entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrderInput
   chapter?: Prisma.ChapterCreateNestedOneWithoutOrdersInput
   class?: Prisma.LmsClassCreateNestedOneWithoutOrdersInput
+  promo?: Prisma.PromoCodeCreateNestedOneWithoutOrdersInput
   subject?: Prisma.SubjectCreateNestedOneWithoutOrdersInput
 }
 
@@ -1012,6 +1154,9 @@ export type OrderUncheckedCreateWithoutPlanInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1048,11 +1193,81 @@ export type OrderUpdateManyWithWhereWithoutPlanInput = {
   data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutPlanInput>
 }
 
+export type OrderCreateWithoutPromoInput = {
+  id?: string
+  clerkUserId: string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
+  currency?: string
+  status?: $Enums.OrderStatus
+  gatewayOrderId: string
+  gatewayPaymentId?: string | null
+  webhookProcessed?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrderInput
+  chapter?: Prisma.ChapterCreateNestedOneWithoutOrdersInput
+  class?: Prisma.LmsClassCreateNestedOneWithoutOrdersInput
+  plan: Prisma.PlanCreateNestedOneWithoutOrdersInput
+  subject?: Prisma.SubjectCreateNestedOneWithoutOrdersInput
+}
+
+export type OrderUncheckedCreateWithoutPromoInput = {
+  id?: string
+  clerkUserId: string
+  planId: string
+  classId?: string | null
+  subjectId?: string | null
+  chapterId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
+  currency?: string
+  status?: $Enums.OrderStatus
+  gatewayOrderId: string
+  gatewayPaymentId?: string | null
+  webhookProcessed?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutPromoInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutPromoInput, Prisma.OrderUncheckedCreateWithoutPromoInput>
+}
+
+export type OrderCreateManyPromoInputEnvelope = {
+  data: Prisma.OrderCreateManyPromoInput | Prisma.OrderCreateManyPromoInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderUpsertWithWhereUniqueWithoutPromoInput = {
+  where: Prisma.OrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutPromoInput, Prisma.OrderUncheckedUpdateWithoutPromoInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutPromoInput, Prisma.OrderUncheckedCreateWithoutPromoInput>
+}
+
+export type OrderUpdateWithWhereUniqueWithoutPromoInput = {
+  where: Prisma.OrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutPromoInput, Prisma.OrderUncheckedUpdateWithoutPromoInput>
+}
+
+export type OrderUpdateManyWithWhereWithoutPromoInput = {
+  where: Prisma.OrderScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutPromoInput>
+}
+
 export type OrderCreateWithoutEntitlementsInput = {
   id?: string
   clerkUserId: string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1063,6 +1278,7 @@ export type OrderCreateWithoutEntitlementsInput = {
   chapter?: Prisma.ChapterCreateNestedOneWithoutOrdersInput
   class?: Prisma.LmsClassCreateNestedOneWithoutOrdersInput
   plan: Prisma.PlanCreateNestedOneWithoutOrdersInput
+  promo?: Prisma.PromoCodeCreateNestedOneWithoutOrdersInput
   subject?: Prisma.SubjectCreateNestedOneWithoutOrdersInput
 }
 
@@ -1075,6 +1291,9 @@ export type OrderUncheckedCreateWithoutEntitlementsInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1105,6 +1324,8 @@ export type OrderUpdateWithoutEntitlementsInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1115,6 +1336,7 @@ export type OrderUpdateWithoutEntitlementsInput = {
   chapter?: Prisma.ChapterUpdateOneWithoutOrdersNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutOrdersNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrdersNestedInput
+  promo?: Prisma.PromoCodeUpdateOneWithoutOrdersNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutOrdersNestedInput
 }
 
@@ -1127,6 +1349,9 @@ export type OrderUncheckedUpdateWithoutEntitlementsInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1144,6 +1369,9 @@ export type OrderCreateManyClassInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1158,6 +1386,8 @@ export type OrderUpdateWithoutClassInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1168,6 +1398,7 @@ export type OrderUpdateWithoutClassInput = {
   entitlements?: Prisma.EntitlementUpdateManyWithoutOrderNestedInput
   chapter?: Prisma.ChapterUpdateOneWithoutOrdersNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrdersNestedInput
+  promo?: Prisma.PromoCodeUpdateOneWithoutOrdersNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutOrdersNestedInput
 }
 
@@ -1179,6 +1410,9 @@ export type OrderUncheckedUpdateWithoutClassInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1197,6 +1431,9 @@ export type OrderUncheckedUpdateManyWithoutClassInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1214,6 +1451,9 @@ export type OrderCreateManySubjectInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1228,6 +1468,8 @@ export type OrderUpdateWithoutSubjectInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1239,6 +1481,7 @@ export type OrderUpdateWithoutSubjectInput = {
   chapter?: Prisma.ChapterUpdateOneWithoutOrdersNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutOrdersNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrdersNestedInput
+  promo?: Prisma.PromoCodeUpdateOneWithoutOrdersNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutSubjectInput = {
@@ -1249,6 +1492,9 @@ export type OrderUncheckedUpdateWithoutSubjectInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1267,6 +1513,9 @@ export type OrderUncheckedUpdateManyWithoutSubjectInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1284,6 +1533,9 @@ export type OrderCreateManyChapterInput = {
   subjectId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1298,6 +1550,8 @@ export type OrderUpdateWithoutChapterInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1308,6 +1562,7 @@ export type OrderUpdateWithoutChapterInput = {
   entitlements?: Prisma.EntitlementUpdateManyWithoutOrderNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutOrdersNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrdersNestedInput
+  promo?: Prisma.PromoCodeUpdateOneWithoutOrdersNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutOrdersNestedInput
 }
 
@@ -1319,6 +1574,9 @@ export type OrderUncheckedUpdateWithoutChapterInput = {
   subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1337,6 +1595,9 @@ export type OrderUncheckedUpdateManyWithoutChapterInput = {
   subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1354,6 +1615,9 @@ export type OrderCreateManyPlanInput = {
   chapterId?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise: number
+  discountPaise?: number
+  promoCodeId?: string | null
+  promoCode?: string | null
   currency?: string
   status?: $Enums.OrderStatus
   gatewayOrderId: string
@@ -1368,6 +1632,8 @@ export type OrderUpdateWithoutPlanInput = {
   clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1378,6 +1644,7 @@ export type OrderUpdateWithoutPlanInput = {
   entitlements?: Prisma.EntitlementUpdateManyWithoutOrderNestedInput
   chapter?: Prisma.ChapterUpdateOneWithoutOrdersNestedInput
   class?: Prisma.LmsClassUpdateOneWithoutOrdersNestedInput
+  promo?: Prisma.PromoCodeUpdateOneWithoutOrdersNestedInput
   subject?: Prisma.SubjectUpdateOneWithoutOrdersNestedInput
 }
 
@@ -1389,6 +1656,9 @@ export type OrderUncheckedUpdateWithoutPlanInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1407,6 +1677,91 @@ export type OrderUncheckedUpdateManyWithoutPlanInput = {
   chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  gatewayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhookProcessed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrderCreateManyPromoInput = {
+  id?: string
+  clerkUserId: string
+  planId: string
+  classId?: string | null
+  subjectId?: string | null
+  chapterId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amountPaise: number
+  discountPaise?: number
+  promoCode?: string | null
+  currency?: string
+  status?: $Enums.OrderStatus
+  gatewayOrderId: string
+  gatewayPaymentId?: string | null
+  webhookProcessed?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OrderUpdateWithoutPromoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  gatewayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhookProcessed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entitlements?: Prisma.EntitlementUpdateManyWithoutOrderNestedInput
+  chapter?: Prisma.ChapterUpdateOneWithoutOrdersNestedInput
+  class?: Prisma.LmsClassUpdateOneWithoutOrdersNestedInput
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrdersNestedInput
+  subject?: Prisma.SubjectUpdateOneWithoutOrdersNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutPromoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  gatewayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhookProcessed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateManyWithoutPromoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chapterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   gatewayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1456,6 +1811,9 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   chapterId?: boolean
   metadata?: boolean
   amountPaise?: boolean
+  discountPaise?: boolean
+  promoCodeId?: boolean
+  promoCode?: boolean
   currency?: boolean
   status?: boolean
   gatewayOrderId?: boolean
@@ -1467,6 +1825,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   chapter?: boolean | Prisma.Order$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Order$classArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  promo?: boolean | Prisma.Order$promoArgs<ExtArgs>
   subject?: boolean | Prisma.Order$subjectArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
@@ -1480,6 +1839,9 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   chapterId?: boolean
   metadata?: boolean
   amountPaise?: boolean
+  discountPaise?: boolean
+  promoCodeId?: boolean
+  promoCode?: boolean
   currency?: boolean
   status?: boolean
   gatewayOrderId?: boolean
@@ -1490,6 +1852,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   chapter?: boolean | Prisma.Order$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Order$classArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  promo?: boolean | Prisma.Order$promoArgs<ExtArgs>
   subject?: boolean | Prisma.Order$subjectArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -1502,6 +1865,9 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   chapterId?: boolean
   metadata?: boolean
   amountPaise?: boolean
+  discountPaise?: boolean
+  promoCodeId?: boolean
+  promoCode?: boolean
   currency?: boolean
   status?: boolean
   gatewayOrderId?: boolean
@@ -1512,6 +1878,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   chapter?: boolean | Prisma.Order$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Order$classArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  promo?: boolean | Prisma.Order$promoArgs<ExtArgs>
   subject?: boolean | Prisma.Order$subjectArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -1524,6 +1891,9 @@ export type OrderSelectScalar = {
   chapterId?: boolean
   metadata?: boolean
   amountPaise?: boolean
+  discountPaise?: boolean
+  promoCodeId?: boolean
+  promoCode?: boolean
   currency?: boolean
   status?: boolean
   gatewayOrderId?: boolean
@@ -1533,12 +1903,13 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkUserId" | "planId" | "classId" | "subjectId" | "chapterId" | "metadata" | "amountPaise" | "currency" | "status" | "gatewayOrderId" | "gatewayPaymentId" | "webhookProcessed" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkUserId" | "planId" | "classId" | "subjectId" | "chapterId" | "metadata" | "amountPaise" | "discountPaise" | "promoCodeId" | "promoCode" | "currency" | "status" | "gatewayOrderId" | "gatewayPaymentId" | "webhookProcessed" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   entitlements?: boolean | Prisma.Order$entitlementsArgs<ExtArgs>
   chapter?: boolean | Prisma.Order$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Order$classArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  promo?: boolean | Prisma.Order$promoArgs<ExtArgs>
   subject?: boolean | Prisma.Order$subjectArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1546,12 +1917,14 @@ export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   chapter?: boolean | Prisma.Order$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Order$classArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  promo?: boolean | Prisma.Order$promoArgs<ExtArgs>
   subject?: boolean | Prisma.Order$subjectArgs<ExtArgs>
 }
 export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chapter?: boolean | Prisma.Order$chapterArgs<ExtArgs>
   class?: boolean | Prisma.Order$classArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  promo?: boolean | Prisma.Order$promoArgs<ExtArgs>
   subject?: boolean | Prisma.Order$subjectArgs<ExtArgs>
 }
 
@@ -1562,6 +1935,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     chapter: Prisma.$ChapterPayload<ExtArgs> | null
     class: Prisma.$LmsClassPayload<ExtArgs> | null
     plan: Prisma.$PlanPayload<ExtArgs>
+    promo: Prisma.$PromoCodePayload<ExtArgs> | null
     subject: Prisma.$SubjectPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1573,6 +1947,9 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     chapterId: string | null
     metadata: runtime.JsonValue | null
     amountPaise: number
+    discountPaise: number
+    promoCodeId: string | null
+    promoCode: string | null
     currency: string
     status: $Enums.OrderStatus
     gatewayOrderId: string
@@ -1978,6 +2355,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   chapter<T extends Prisma.Order$chapterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$chapterArgs<ExtArgs>>): Prisma.Prisma__ChapterClient<runtime.Types.Result.GetResult<Prisma.$ChapterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   class<T extends Prisma.Order$classArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$classArgs<ExtArgs>>): Prisma.Prisma__LmsClassClient<runtime.Types.Result.GetResult<Prisma.$LmsClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   plan<T extends Prisma.PlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  promo<T extends Prisma.Order$promoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$promoArgs<ExtArgs>>): Prisma.Prisma__PromoCodeClient<runtime.Types.Result.GetResult<Prisma.$PromoCodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   subject<T extends Prisma.Order$subjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$subjectArgs<ExtArgs>>): Prisma.Prisma__SubjectClient<runtime.Types.Result.GetResult<Prisma.$SubjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2016,6 +2394,9 @@ export interface OrderFieldRefs {
   readonly chapterId: Prisma.FieldRef<"Order", 'String'>
   readonly metadata: Prisma.FieldRef<"Order", 'Json'>
   readonly amountPaise: Prisma.FieldRef<"Order", 'Int'>
+  readonly discountPaise: Prisma.FieldRef<"Order", 'Int'>
+  readonly promoCodeId: Prisma.FieldRef<"Order", 'String'>
+  readonly promoCode: Prisma.FieldRef<"Order", 'String'>
   readonly currency: Prisma.FieldRef<"Order", 'String'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
   readonly gatewayOrderId: Prisma.FieldRef<"Order", 'String'>
@@ -2483,6 +2864,25 @@ export type Order$classArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   include?: Prisma.LmsClassInclude<ExtArgs> | null
   where?: Prisma.LmsClassWhereInput
+}
+
+/**
+ * Order.promo
+ */
+export type Order$promoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromoCode
+   */
+  select?: Prisma.PromoCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromoCode
+   */
+  omit?: Prisma.PromoCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromoCodeInclude<ExtArgs> | null
+  where?: Prisma.PromoCodeWhereInput
 }
 
 /**

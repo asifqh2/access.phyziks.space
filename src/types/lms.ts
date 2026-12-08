@@ -112,7 +112,7 @@ export interface OrderData {
 export interface EntitlementData {
   id: string;
   clerkUserId: string;
-  orderId: string;
+  orderId: string | null;
   planId: string;
   scopeType: EntitlementScope;
   classId: string | null;
@@ -187,9 +187,8 @@ export interface CreateOrderRequest {
   chapterIds?: string[];
 
   /** Payment gateway the user selected. Defaults to 'razorpay'. */
-  gateway?: 'razorpay' | 'cashfree';
-  /** Customer phone — required by Cashfree */
-  customerPhone?: string;
+  gateway?: 'razorpay';
+  promoCode?: string;
 
 }
 

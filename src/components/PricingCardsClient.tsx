@@ -92,6 +92,25 @@ const DEFAULT_VISUAL = {
 function baseSlug(slug: string): string {
   return slug.replace(/-aed$/, '');
 }
+
+function paidPlanDescription(plan: {
+  slug: string;
+  scopeType: PlanData['scopeType'];
+  description: string | null;
+}): string | null {
+  const slug = baseSlug(plan.slug);
+  const descriptions: Partial<Record<string, string>> = {
+    free: 'Access to free/sample content only.',
+    chapter: 'Get access to any one chapter of your choice. 12-month access.',
+    'chapter-combo': 'Get access to any 5 chapters from one subject. Save 20% vs buying individually. 12-month access.',
+    subject: 'Get access to all chapters in any one subject. 12-month access.',
+    'combo-two-subjects': 'Get access to any two subjects of your choice. 12-month access.',
+    'complete-lms': 'Get access to all subjects and chapters in one full class (Class 11, Class 12, or any class). 12-month access.',
+  };
+
+  if (slug === 'free') return descriptions.free ?? plan.description;
+  return descriptions[slug] ?? plan.description;
+}
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface PricingCardsClientProps {
@@ -165,11 +184,10 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
           {plans.map((plan) => {
             const visual = PLAN_VISUAL[baseSlug(plan.slug)] ?? DEFAULT_VISUAL;
             const priceFormatted = formatPrice(plan.pricePaise);
-            // 12-month access for all paid plans
-            const accessLabel = plan.durationDays === 365 || plan.durationDays === null
-              ? '12-month access'
-              : `${plan.durationDays}-day access`;
             const isFree = plan.pricePaise === 0;
+            const planDescription = paidPlanDescription(plan);
+            // Paid plans always use 12-month access, regardless of legacy database flags.
+            const accessLabel = isFree ? 'Permanent access' : '12-month access';
 
             return (
               <div
@@ -180,7 +198,7 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
               >
                 {visual.popular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10">
-                    <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md">
+                    <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-xs font-bold px-4 py-4.5 rounded-full shadow-md">
                       ⭐ Most Popular
                     </div>
                   </div>
@@ -202,8 +220,8 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
                     </div>
                   </div>
 
-                  {plan.description && (
-                    <p className="text-sm text-slate-500 mb-6">{plan.description}</p>
+                  {planDescription && (
+                    <p className="text-sm text-slate-500 mb-6">{planDescription}</p>
                   )}
 
                   {/* Price */}

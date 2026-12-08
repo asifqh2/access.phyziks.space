@@ -331,7 +331,7 @@ export default async function SyllabusDetailPage({ params }: Props) {
 
         {/* Main Content */}
         <div className="bg-white rounded-lg shadow-md p-8 mb-8">
-          <MathRenderer content={post.content} className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-p:text-gray-700 prose-a:text-blue-600 prose-strong:text-gray-900" />
+          <MathRenderer content={post.content} className="prose prose-lg max-w-none" />
         </div>
 
         {/* Related Topics */}

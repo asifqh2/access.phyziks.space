@@ -11,7 +11,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import {
-  BookOpen, CheckCircle, Clock,
+  BookOpen, CheckCircle, ChevronDown, Clock,
   Package, Star, BarChart2,
 } from 'lucide-react';
 import type { MyEntitlementItem, EntitlementStatus } from '@/types/lms';
@@ -20,6 +20,8 @@ import { isAdmin } from '@/lib/auth-helpers';
 import UpgradeBanner from '@/components/UpgradeBanner';
 
 export const dynamic = 'force-dynamic';
+
+const ACTIVE_ACCESS_PREVIEW_LIMIT = 4;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Page
@@ -72,6 +74,8 @@ export default async function DashboardPage({
 
   const active  = entitlements.filter((e) => e.status === 'ACTIVE');
   const expired = entitlements.filter((e) => e.status === 'EXPIRED');
+  const visibleActive = active.slice(0, ACTIVE_ACCESS_PREVIEW_LIMIT);
+  const additionalActive = active.slice(ACTIVE_ACCESS_PREVIEW_LIMIT);
 
   // ── Per-subject upgrade banner logic ──────────────────────────────────────
   // For each subject where the user has 1–7 active CHAPTER entitlements
@@ -291,11 +295,24 @@ export default async function DashboardPage({
               <Star className="h-5 w-5 text-amber-500" />
               Active Access
             </h2>
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-              {active.map((e) => (
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleActive.map((e) => (
                 <EntitlementCard key={e.id} item={e} />
               ))}
             </div>
+            {additionalActive.length > 0 && (
+              <details className="group mt-3">
+                <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50 [&::-webkit-details-marker]:hidden">
+                  Show {additionalActive.length} more
+                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {additionalActive.map((e) => (
+                    <EntitlementCard key={e.id} item={e} />
+                  ))}
+                </div>
+              </details>
+            )}
           </section>
         )}
 

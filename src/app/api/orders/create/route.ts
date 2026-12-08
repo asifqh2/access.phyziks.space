@@ -1,7 +1,6 @@
 // src/app/api/orders/create/route.ts
 //
-// Creates a pending Order in the database and a gateway order.
-// Supports Razorpay (default) and Cashfree.
+// Creates a pending Razorpay order or completes a 100%-discounted promo order.
 //
 // Security guarantees:
 //   - User identity comes from Clerk server-side auth(), never from the request body.
@@ -10,23 +9,27 @@
 //
 // Response shape (Razorpay):
 //   { gateway:'razorpay', razorpayOrderId, amount, currency, keyId }
+// Response shape (fully discounted promo):
+//   { gateway:'free', ok:true, redirectTo }
 //
-// Response shape (Cashfree):
-//   { gateway:'cashfree', cfOrderId, paymentSessionId, orderId, amount, currency, appId }
-
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getRazorpayClient } from '@/lib/razorpay';
-import { createCashfreeOrder } from '@/lib/cashfree';
 import { requireUser } from '@/lib/auth-helpers';
-import { clerkClient } from '@clerk/nextjs/server';
+import { createEntitlementsForOrder } from '@/lib/entitlement';
+import { resolvePromoForPlan } from '@/lib/promos';
 import { Prisma } from '../../../../../generated/prisma/client';
 import type { CreateOrderRequest } from '@/types/lms';
+import { randomUUID } from 'node:crypto';
+
+class PromoRedemptionError extends Error {}
 
 export async function POST(request: Request) {
   // ── 1. Authenticate ────────────────────────────────────────────────────────
   const { userId, error: authError } = await requireUser();
   if (authError) return authError;
+  if (!userId) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+  const authenticatedUserId = userId;
 
   // ── 2. Parse and validate request body ────────────────────────────────────
   let body: CreateOrderRequest;
@@ -36,10 +39,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const { planId, chapterId, subjectId, chapterIds, classId, gateway = 'razorpay', customerPhone } = body;
+  const { planId, chapterId, subjectId, subjectIds, chapterIds, classId, gateway = 'razorpay', promoCode } = body;
 
   if (!planId || typeof planId !== 'string') {
     return NextResponse.json({ error: 'planId is required.' }, { status: 400 });
+  }
+  if (gateway !== 'razorpay') {
+    return NextResponse.json({ error: 'Cashfree is disabled. Please use Razorpay.' }, { status: 400 });
   }
 
   // ── 3. Load plan from DB ───────────────────────────────────────────────────
@@ -47,8 +53,28 @@ export async function POST(request: Request) {
   if (!plan) {
     return NextResponse.json({ error: 'Plan not found.' }, { status: 404 });
   }
+  const activePlan = plan;
   if (!plan.isActive) {
     return NextResponse.json({ error: 'This plan is not currently available.' }, { status: 400 });
+  }
+
+  let promoId: string | null = null;
+  let normalizedPromoCode: string | null = null;
+  let discountPaise = 0;
+  let payablePaise = plan.pricePaise;
+
+  if (promoCode) {
+    if (typeof promoCode !== 'string') {
+      return NextResponse.json({ error: 'Invalid promo code.' }, { status: 400 });
+    }
+    const promoResult = await resolvePromoForPlan(promoCode, plan);
+    if ('error' in promoResult) {
+      return NextResponse.json({ error: promoResult.error }, { status: 400 });
+    }
+    promoId = promoResult.promo.id;
+    normalizedPromoCode = promoResult.promo.code;
+    discountPaise = promoResult.discountPaise;
+    payablePaise = promoResult.finalAmountPaise;
   }
 
   // ── 4. Validate scope matches plan type ────────────────────────────────────
@@ -65,7 +91,7 @@ export async function POST(request: Request) {
       where: { id: chapterId },
       include: { subject: { include: { class: true } } },
     });
-    if (!chapter || !chapter.isActive) {
+    if (!chapter || !chapter.isActive || !chapter.subject.isActive) {
       return NextResponse.json({ error: 'Chapter not found.' }, { status: 404 });
     }
     resolvedChapterId = chapter.id;
@@ -110,6 +136,37 @@ export async function POST(request: Request) {
     resolvedSubjectId = subject.id;
     resolvedClassId   = subject.classId;
     orderMetadata     = { chapterIds } as Prisma.InputJsonValue;
+  } else if (plan.scopeType === 'CONFIGURABLE') {
+    const planMeta = plan.metadata as Record<string, unknown> | null;
+    const requiredCount = typeof planMeta?.subjectCount === 'number'
+      ? planMeta.subjectCount
+      : 2;
+
+    if (!Array.isArray(subjectIds) || subjectIds.length !== requiredCount) {
+      return NextResponse.json(
+        { error: `Exactly ${requiredCount} subjectIds are required for this plan.` },
+        { status: 400 },
+      );
+    }
+
+    const uniqueSubjectIds = [...new Set(subjectIds)];
+    if (uniqueSubjectIds.length !== requiredCount) {
+      return NextResponse.json({ error: 'Selected subjects must be unique.' }, { status: 400 });
+    }
+
+    const subjects = await prisma.subject.findMany({
+      where: {
+        id: { in: uniqueSubjectIds },
+        isActive: true,
+      },
+      select: { id: true, classId: true },
+    });
+    if (subjects.length !== requiredCount) {
+      return NextResponse.json({ error: 'One or more selected subjects are hidden or invalid.' }, { status: 404 });
+    }
+
+    resolvedClassId = subjects[0].classId;
+    orderMetadata = { subjectIds: uniqueSubjectIds } as Prisma.InputJsonValue;
   }
 
   if (plan.scopeType === 'COMPLETE') {
@@ -125,16 +182,89 @@ export async function POST(request: Request) {
 
   const receipt = `rcpt_${Date.now()}_${userId.slice(-6)}`;
 
+  async function persistOrder(gatewayOrderId: string, status: 'PENDING' | 'SUCCESS') {
+    return prisma.$transaction(async (tx) => {
+      if (promoId) {
+        const currentPromo = await tx.promoCode.findUnique({
+          where: { id: promoId },
+          include: { promoPlans: { where: { planId: activePlan.id }, select: { planId: true } } },
+        });
+        if (!currentPromo || !currentPromo.isActive ||
+          (currentPromo.expiresAt && currentPromo.expiresAt <= new Date()) ||
+          (currentPromo.maxRedemptions !== null && currentPromo.redemptionCount >= currentPromo.maxRedemptions) ||
+          currentPromo.promoPlans.length === 0) {
+          throw new PromoRedemptionError('This promo code is no longer available.');
+        }
+
+        const reserved = await tx.promoCode.updateMany({
+          where: {
+            id: promoId,
+            isActive: true,
+            redemptionCount: currentPromo.redemptionCount,
+          },
+          data: { redemptionCount: { increment: 1 } },
+        });
+        if (reserved.count !== 1) {
+          throw new PromoRedemptionError('This promo code was just used. Please try again.');
+        }
+      }
+
+      return tx.order.create({
+        data: {
+          clerkUserId:    authenticatedUserId,
+          planId:         activePlan.id,
+          classId:        resolvedClassId,
+          subjectId:      resolvedSubjectId,
+          chapterId:      resolvedChapterId,
+          metadata:       orderMetadata,
+          amountPaise:    payablePaise,
+          discountPaise,
+          promoCodeId:    promoId,
+          promoCode:      normalizedPromoCode,
+          currency:       activePlan.currency || 'INR',
+          status,
+          webhookProcessed: status === 'SUCCESS',
+          gatewayOrderId,
+        },
+      });
+    });
+  }
+
+  if (promoId && payablePaise === 0) {
+    const freeOrderId = `promo_${Date.now()}_${randomUUID()}`;
+    try {
+      const freeOrder = await persistOrder(freeOrderId, 'SUCCESS');
+      await createEntitlementsForOrder(freeOrder.id);
+    } catch (err) {
+      if (err instanceof PromoRedemptionError) {
+        return NextResponse.json({ error: err.message }, { status: 409 });
+      }
+      console.error('[orders/create] Failed to grant access for a 100% promo order:', err);
+      return NextResponse.json({ error: 'The free promo order was created but access could not be activated. Please contact support.' }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      gateway: 'free',
+      ok: true,
+      redirectTo: '/dashboard?payment=success',
+      amount: 0,
+      currency: plan.currency || 'INR',
+      discountPaise,
+      promoCode: normalizedPromoCode,
+    });
+  }
+
   // ── 5a. Razorpay path ──────────────────────────────────────────────────────
   if (gateway === 'razorpay') {
     let rzpOrder: { id: string; amount: number | string; currency: string };
     try {
       rzpOrder = await getRazorpayClient().orders.create({
-        amount:   plan.pricePaise,
+        amount:   payablePaise,
         currency: plan.currency || 'INR',
         receipt,
         notes: {
           planId,
+          ...(normalizedPromoCode ? { promoCode: normalizedPromoCode } : {}),
           ...(resolvedClassId   ? { classId:   resolvedClassId   } : {}),
           ...(resolvedSubjectId ? { subjectId: resolvedSubjectId } : {}),
           ...(resolvedChapterId ? { chapterId: resolvedChapterId } : {}),
@@ -145,20 +275,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unable to create payment order. Please try again.' }, { status: 502 });
     }
 
-    await prisma.order.create({
-      data: {
-        clerkUserId:    userId,
-        planId:         plan.id,
-        classId:        resolvedClassId,
-        subjectId:      resolvedSubjectId,
-        chapterId:      resolvedChapterId,
-        metadata:       orderMetadata,
-        amountPaise:    plan.pricePaise,
-        currency:       plan.currency || 'INR',
-        status:         'PENDING',
-        gatewayOrderId: rzpOrder.id,
-      },
-    });
+    try {
+      await persistOrder(rzpOrder.id, 'PENDING');
+    } catch (err) {
+      if (err instanceof PromoRedemptionError) {
+        return NextResponse.json({ error: err.message }, { status: 409 });
+      }
+      throw err;
+    }
 
     return NextResponse.json({
       gateway:         'razorpay',
@@ -166,67 +290,10 @@ export async function POST(request: Request) {
       amount:          rzpOrder.amount,
       currency:        rzpOrder.currency,
       keyId:           process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? process.env.RAZORPAY_KEY_ID ?? '',
+      discountPaise,
+      promoCode:       normalizedPromoCode,
     });
   }
 
-  // ── 5b. Cashfree path ──────────────────────────────────────────────────────
-  let customerName  = 'Customer';
-  let customerEmail = '';
-  let customerPhoneResolved = customerPhone ?? '9999999999';
-
-  try {
-    const clerk = await clerkClient();
-    const user  = await clerk.users.getUser(userId);
-    customerName  = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Customer';
-    customerEmail = user.emailAddresses[0]?.emailAddress ?? '';
-    if (!customerPhone && user.phoneNumbers[0]?.phoneNumber) {
-      customerPhoneResolved = user.phoneNumbers[0].phoneNumber;
-    }
-  } catch {
-    // Non-fatal — Cashfree allows placeholder values
-  }
-
-  const requestOrigin = new URL(request.url).origin;
-  const returnUrl     = `${requestOrigin}/dashboard?payment=success&order_id={order_id}`;
-
-  let cfResult: Awaited<ReturnType<typeof createCashfreeOrder>>;
-  try {
-    cfResult = await createCashfreeOrder({
-      orderId:       receipt,
-      amountPaise:   plan.pricePaise,
-      currency:      plan.currency || 'INR',
-      customerName,
-      customerEmail,
-      customerPhone: customerPhoneResolved,
-      returnUrl,
-    });
-  } catch (err) {
-    console.error('[orders/create] Cashfree order creation failed:', err);
-    return NextResponse.json({ error: 'Unable to create Cashfree payment order. Please try again.' }, { status: 502 });
-  }
-
-  await prisma.order.create({
-    data: {
-      clerkUserId:    userId,
-      planId:         plan.id,
-      classId:        resolvedClassId,
-      subjectId:      resolvedSubjectId,
-      chapterId:      resolvedChapterId,
-      metadata:       orderMetadata,
-      amountPaise:    plan.pricePaise,
-      currency:       plan.currency || 'INR',
-      status:         'PENDING',
-      gatewayOrderId: receipt,
-    },
-  });
-
-  return NextResponse.json({
-    gateway:          'cashfree',
-    cfOrderId:        cfResult.cfOrderId,
-    paymentSessionId: cfResult.paymentSessionId,
-    orderId:          receipt,
-    amount:           plan.pricePaise,
-    currency:         plan.currency || 'INR',
-    appId:            process.env.CASHFREE_APP_ID ?? '',
-  });
+  return NextResponse.json({ error: 'Cashfree is disabled.' }, { status: 400 });
 }

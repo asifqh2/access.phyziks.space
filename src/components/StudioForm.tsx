@@ -142,7 +142,7 @@ function useDragReorder<T extends { id: string }>({
 }: {
   items:    T[];
   setItems: React.Dispatch<React.SetStateAction<T[]>>;
-  resource: 'topics' | 'subtopics';
+  resource: 'topics' | 'subtopics' | 'worksheets';
 }) {
   const dragId    = useRef<string | null>(null);   // id being dragged
   const overId    = useRef<string | null>(null);   // id currently hovered
@@ -1005,6 +1005,9 @@ function WorksheetsPanel({
   const [adding,     setAdding]     = useState(false);
   const [saving,     setSaving]     = useState(false);
 
+  // Drag-to-reorder — same hook used by topics/subtopics
+  const wsDrag = useDragReorder({ items: worksheets, setItems: setWorksheets, resource: 'worksheets' });
+
   // ── per-worksheet edit state (title + content) ────────────────────────────
   const [editTitle,   setEditTitle]   = useState('');
   const [editContent, setEditContent] = useState('');
@@ -1100,73 +1103,87 @@ function WorksheetsPanel({
       {/* Existing worksheets */}
       {worksheets.length === 0 && !adding && (
         <p className="px-4 py-4 text-xs text-amber-700/60 text-center italic">
-          No worksheets yet — click "Add worksheet" to create one.
+          No worksheets yet — click &quot;Add worksheet&quot; to create one.
         </p>
       )}
 
-      {worksheets.map((ws, idx) => (
-        <div key={ws.id} className="border-b border-amber-100 last:border-0">
-          {/* Worksheet summary row */}
-          <div className="flex items-center gap-2 px-4 py-2.5 hover:bg-amber-50 group">
-            <span className="text-xs font-bold text-amber-700 w-24 flex-shrink-0">
-              Worksheet {idx + 1}
-            </span>
-            <span className="flex-1 text-xs text-slate-700 truncate">{ws.title}</span>
-            <button
-              type="button"
-              onClick={() => editingId === ws.id ? cancelEdit() : startEdit(ws)}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex-shrink-0"
-            >
-              {editingId === ws.id ? 'Close' : 'Edit'}
-            </button>
-            <button
-              type="button"
-              onClick={() => deleteWorksheet(ws.id, ws.title)}
-              disabled={saving}
-              className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-600 transition-opacity flex-shrink-0 disabled:opacity-40"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Edit form */}
-          {editingId === ws.id && (
-            <div className="px-4 pb-4 space-y-3">
-              <div>
-                <FieldLabel>Title</FieldLabel>
-                <input
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="lms-field"
-                  placeholder="Worksheet title"
-                />
-              </div>
-              <div>
-                <FieldLabel>Content <Muted>(supports HTML + LaTeX math)</Muted></FieldLabel>
-                <AdvancedHTMLEditor value={editContent} onChange={setEditContent} />
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => saveEdit(ws)}
-                  disabled={saving || !editTitle.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-60 transition-colors"
-                >
-                  {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                  {saving ? 'Saving…' : 'Save worksheet'}
-                </button>
-                <button
-                  type="button"
-                  onClick={cancelEdit}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs hover:bg-slate-200 transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
+      <div {...wsDrag.containerProps}>
+        {wsDrag.reorderMsg && (
+          <p className="px-4 py-2 text-xs font-semibold text-red-600 bg-red-50">
+            {wsDrag.reorderMsg}
+          </p>
+        )}
+        {worksheets.map((ws, idx) => (
+          <div key={ws.id} {...wsDrag.itemProps(ws.id, idx)} className="border-b border-amber-100 last:border-0">
+            {/* Worksheet summary row */}
+            <div className="flex items-center gap-2 px-4 py-2.5 hover:bg-amber-50 group">
+              {/* Drag handle */}
+              <span
+                {...wsDrag.handleProps(ws.id)}
+                className="flex-shrink-0 touch-none select-none text-amber-300 hover:text-amber-500 transition-colors"
+              >
+                <GripVertical className="h-4 w-4" />
+              </span>
+              <span className="text-xs font-bold text-amber-700 w-24 flex-shrink-0">
+                Worksheet {idx + 1}
+              </span>
+              <span className="flex-1 text-xs text-slate-700 truncate">{ws.title}</span>
+              <button
+                type="button"
+                onClick={() => editingId === ws.id ? cancelEdit() : startEdit(ws)}
+                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex-shrink-0"
+              >
+                {editingId === ws.id ? 'Close' : 'Edit'}
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteWorksheet(ws.id, ws.title)}
+                disabled={saving}
+                className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-600 transition-opacity flex-shrink-0 disabled:opacity-40"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
             </div>
-          )}
-        </div>
-      ))}
+
+            {/* Edit form */}
+            {editingId === ws.id && (
+              <div className="px-4 pb-4 space-y-3">
+                <div>
+                  <FieldLabel>Title</FieldLabel>
+                  <input
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="lms-field"
+                    placeholder="Worksheet title"
+                  />
+                </div>
+                <div>
+                  <FieldLabel>Content <Muted>(supports HTML + LaTeX math)</Muted></FieldLabel>
+                  <AdvancedHTMLEditor value={editContent} onChange={setEditContent} />
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => saveEdit(ws)}
+                    disabled={saving || !editTitle.trim()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-60 transition-colors"
+                  >
+                    {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                    {saving ? 'Saving…' : 'Save worksheet'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cancelEdit}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs hover:bg-slate-200 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
 
       {/* Add new worksheet form */}
       {adding && (

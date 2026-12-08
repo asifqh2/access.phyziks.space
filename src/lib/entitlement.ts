@@ -435,7 +435,7 @@ export async function purgeExpiredEntitlements(): Promise<{ entitlements: number
   if (expired.length === 0) return { entitlements: 0, orders: 0 };
 
   const expiredIds  = expired.map((e) => e.id);
-  const orderIds    = [...new Set(expired.map((e) => e.orderId))];
+  const orderIds    = [...new Set(expired.map((e) => e.orderId).filter((id): id is string => id !== null))];
 
   // ── 2. Hard-delete the expired entitlement rows ───────────────────────────
   const { count: entitlementCount } = await prisma.entitlement.deleteMany({
@@ -444,11 +444,13 @@ export async function purgeExpiredEntitlements(): Promise<{ entitlements: number
 
   // ── 3. Delete orders that now have zero entitlements remaining ────────────
   // (All entitlements for the order have expired and been deleted.)
-  const ordersWithRemainingEntitlements = await prisma.entitlement.findMany({
+  const ordersWithRemainingEntitlements = orderIds.length > 0
+    ? await prisma.entitlement.findMany({
     where: { orderId: { in: orderIds } },
     select: { orderId: true },
-  });
-  const stillActiveOrderIds = new Set(ordersWithRemainingEntitlements.map((e) => e.orderId));
+  })
+    : [];
+  const stillActiveOrderIds = new Set(ordersWithRemainingEntitlements.flatMap((e) => e.orderId ? [e.orderId] : []));
   const orderIdsToDelete = orderIds.filter((id) => !stillActiveOrderIds.has(id));
 
   let orderCount = 0;

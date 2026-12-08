@@ -62,9 +62,9 @@ export async function POST(request: Request) {
   // ── 4. Verify the subject exists ──────────────────────────────────────────
   const subject = await prisma.subject.findUnique({
     where: { id: subjectId },
-    select: { id: true, name: true, classId: true },
+    select: { id: true, name: true, classId: true, isActive: true },
   });
-  if (!subject) {
+  if (!subject || !subject.isActive) {
     return NextResponse.json({ error: 'Subject not found.' }, { status: 404 });
   }
 

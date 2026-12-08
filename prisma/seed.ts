@@ -363,7 +363,7 @@ async function main() {
       slug: 'combo-two-subjects-aed',
       name: 'Combo — Any 2 Subjects',
       scopeType: 'CONFIGURABLE',
-      pricePaise: 150000,   // AED 1500
+      pricePaise: 170000,   // AED 1700
       currency: 'AED',
       durationDays: 365,    // 12-month access
       isPermanent: false,
