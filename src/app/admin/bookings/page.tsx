@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useSession, useUser } from '@clerk/nextjs';
-import { CalendarPlus, CalendarRange, Trash2 } from 'lucide-react';
+import { CalendarRange, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import {
   AdminBookingSlot,
   bookingRequest,
@@ -13,72 +13,79 @@ import {
 
 const UAE_TZ = 'Asia/Dubai';
 
-function formatUAE(iso: string) {
-  return new Intl.DateTimeFormat('en-AE', {
-    timeZone: UAE_TZ,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  }).format(new Date(iso));
+function uaeHourToUtcRange(date: string, hour: number) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    startAt: new Date(`${date}T${pad(hour)}:00:00+04:00`).toISOString(),
+    endAt:   new Date(`${date}T${pad(hour + 1)}:00:00+04:00`).toISOString(),
+  };
 }
 
-function uaeHourToUtcRange(date: string, hour: number): { startAt: string; endAt: string } {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const startAt = new Date(`${date}T${pad(hour)}:00:00+04:00`).toISOString();
-  const endAt   = new Date(`${date}T${pad(hour + 1)}:00:00+04:00`).toISOString();
-  return { startAt, endAt };
+function todayUAE(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(new Date());
+}
+
+/** Returns the Monday of the week that contains `dateStr` (YYYY-MM-DD) */
+function weekStart(dateStr: string): string {
+  const d = new Date(`${dateStr}T12:00:00+04:00`);
+  const day = d.getDay(); // 0=Sun
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(d);
+}
+
+/** Add `n` days to a YYYY-MM-DD string */
+function addDays(dateStr: string, n: number): string {
+  const d = new Date(`${dateStr}T12:00:00+04:00`);
+  d.setDate(d.getDate() + n);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(d);
+}
+
+function formatDayHeader(dateStr: string) {
+  return new Intl.DateTimeFormat('en-AE', {
+    timeZone: UAE_TZ, weekday: 'short', day: 'numeric', month: 'short',
+  }).format(new Date(`${dateStr}T12:00:00+04:00`));
+}
+
+function formatMonthYear(dateStr: string) {
+  return new Intl.DateTimeFormat('en-AE', {
+    timeZone: UAE_TZ, month: 'long', year: 'numeric',
+  }).format(new Date(`${dateStr}T12:00:00+04:00`));
 }
 
 function formatHour(h: number) {
   const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${hour}:00 ${h < 12 ? 'AM' : 'PM'}`;
+  return `${hour} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-function todayUAE() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(new Date());
+function isoToUAEDateHour(iso: string): { date: string; hour: number } {
+  const d = new Date(iso);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: UAE_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find(p => p.type === t)?.value ?? '';
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    hour: parseInt(get('hour'), 10),
+  };
 }
 
-/** Returns 'YYYY-MM-DD' strings for the next `days` days starting tomorrow, in UAE tz */
 function nextDaysUAE(days: number): string[] {
   const result: string[] = [];
-  const today = new Date();
-  for (let i = 1; i <= days; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    result.push(new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(d));
-  }
+  for (let i = 1; i <= days; i++) result.push(addDays(todayUAE(), i));
   return result;
 }
 
-/** 0 = Sun … 6 = Sat */
-function dayOfWeekUAE(dateStr: string): number {
+function dayOfWeekUAE(dateStr: string) {
   return new Date(`${dateStr}T12:00:00+04:00`).getDay();
 }
 
-function formatDateLabel(dateStr: string) {
-  return new Intl.DateTimeFormat('en-AE', {
-    timeZone: UAE_TZ,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(`${dateStr}T12:00:00+04:00`));
-}
+const HOURS = Array.from({ length: 17 }, (_, i) => i + 6); // 6 AM – 10 PM
 
-// Hours grid: 6 AM – 10 PM
-const HOURS = Array.from({ length: 17 }, (_, i) => i + 6);
-
-const DAYS_OF_WEEK = [
-  { label: 'Sun', value: 0 },
-  { label: 'Mon', value: 1 },
-  { label: 'Tue', value: 2 },
-  { label: 'Wed', value: 3 },
-  { label: 'Thu', value: 4 },
-  { label: 'Fri', value: 5 },
-  { label: 'Sat', value: 6 },
+const WEEKDAYS = [
+  { label: 'Mon', dow: 1 }, { label: 'Tue', dow: 2 }, { label: 'Wed', dow: 3 },
+  { label: 'Thu', dow: 4 }, { label: 'Fri', dow: 5 }, { label: 'Sat', dow: 6 }, { label: 'Sun', dow: 0 },
 ];
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -87,27 +94,22 @@ export default function AdminBookingsPage() {
   const { isLoaded: isUserLoaded, user } = useUser();
   const { isLoaded: isSessionLoaded, session } = useSession();
   const isConfigured = isBookingApiConfigured();
-  const getToken = useCallback(
-    () => session?.getToken() ?? Promise.resolve(null),
-    [session],
-  );
+  const getToken = useCallback(() => session?.getToken() ?? Promise.resolve(null), [session]);
 
   const [isAdmin, setIsAdmin]           = useState<boolean | null>(null);
   const [slots, setSlots]               = useState<AdminBookingSlot[]>([]);
   const [loading, setLoading]           = useState(true);
   const [error, setError]               = useState('');
   const [notice, setNotice]             = useState('');
-
-  // Per-day form
-  const [dateValue, setDateValue]       = useState('');
-  const [selectedHours, setSelectedHours] = useState<Set<number>>(new Set());
+  const [weekOf, setWeekOf]             = useState(() => weekStart(todayUAE()));
   const [saving, setSaving]             = useState(false);
 
-  // Bulk 3-week form
+  // Bulk
   const [bulkDays, setBulkDays]         = useState<Set<number>>(new Set());
   const [bulkHours, setBulkHours]       = useState<Set<number>>(new Set());
   const [bulkSaving, setBulkSaving]     = useState(false);
   const [bulkProgress, setBulkProgress] = useState('');
+  const [showBulk, setShowBulk]         = useState(false);
 
   const ready = isUserLoaded && isSessionLoaded;
 
@@ -127,135 +129,94 @@ export default function AdminBookingsPage() {
   useEffect(() => {
     if (!ready) return;
     if (!user) { setLoading(false); setIsAdmin(false); return; }
-    if (!isConfigured) {
-      setError('Booking is not configured.');
-      setIsAdmin(false);
-      setLoading(false);
-      return;
-    }
+    if (!isConfigured) { setError('Booking is not configured.'); setIsAdmin(false); setLoading(false); return; }
     let active = true;
     void loadData().finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [isConfigured, loadData, ready, user]);
 
-  // ── Per-day handlers ──────────────────────────────────────────────────────
+  // Build the 7 dates for the current week view
+  const weekDates = Array.from({ length: 7 }, (_, i) => addDays(weekOf, i));
 
-  function toggleHour(h: number) {
-    setSelectedHours((prev) => {
-      const next = new Set(prev);
-      next.has(h) ? next.delete(h) : next.add(h);
-      return next;
-    });
+  // Map: "YYYY-MM-DD|HH" -> slot
+  const slotMap = new Map<string, AdminBookingSlot>();
+  for (const slot of slots) {
+    const { date, hour } = isoToUAEDateHour(slot.startAt);
+    slotMap.set(`${date}|${hour}`, slot);
   }
 
-  async function addSlots(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!isConfigured || !dateValue || selectedHours.size === 0) return;
+  async function toggleCell(date: string, hour: number) {
+    const key = `${date}|${hour}`;
+    const existing = slotMap.get(key);
     setError(''); setNotice('');
-    setSaving(true);
-    const now = new Date();
-    const errors: string[] = [];
-    const count = selectedHours.size;
 
-    for (const hour of Array.from(selectedHours).sort((a, b) => a - b)) {
-      const { startAt, endAt } = uaeHourToUtcRange(dateValue, hour);
-      if (new Date(startAt) <= now) { errors.push(`${formatHour(hour)} is in the past — skipped.`); continue; }
+    if (existing) {
+      if (existing.isBooked) return; // can't remove booked slots
+      setSaving(true);
+      try {
+        await bookingRequest(getToken, `/slots/${encodeURIComponent(existing.id)}`, { method: 'DELETE' });
+        await loadData();
+        setNotice('Slot removed.');
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : 'Could not remove slot.');
+      } finally { setSaving(false); }
+    } else {
+      const { startAt, endAt } = uaeHourToUtcRange(date, hour);
+      if (new Date(startAt) <= new Date()) { setError('Cannot add a slot in the past.'); return; }
+      setSaving(true);
       try {
         await bookingRequest(getToken, '/slots', {
           method: 'POST',
           body: JSON.stringify({ startAt, endAt }),
         });
+        await loadData();
+        setNotice('Slot added.');
       } catch (caught) {
-        errors.push(`${formatHour(hour)}: ${caught instanceof Error ? caught.message : 'failed'}`);
-      }
+        setError(caught instanceof Error ? caught.message : 'Could not add slot.');
+      } finally { setSaving(false); }
     }
-
-    setSelectedHours(new Set());
-    setNotice(errors.length > 0 ? errors.join(' | ') : `${count} slot(s) added.`);
-    await loadData();
-    setSaving(false);
   }
-
-  // ── Bulk 3-week handler ───────────────────────────────────────────────────
 
   async function addBulkSlots() {
     if (!isConfigured || bulkDays.size === 0 || bulkHours.size === 0) return;
     setError(''); setNotice(''); setBulkProgress('');
     setBulkSaving(true);
-
-    const futureDates = nextDaysUAE(21);
     const now = new Date();
-
-    // Build list of (date, hour) pairs that match selected weekdays and don't already exist
-    const existingKeys = new Set(
-      slots.map((s) => new Date(s.startAt).toISOString()),
-    );
-
+    const existingKeys = new Set(slots.map(s => new Date(s.startAt).toISOString()));
     const toCreate: Array<{ date: string; hour: number }> = [];
-    for (const date of futureDates) {
+
+    for (const date of nextDaysUAE(21)) {
       if (!bulkDays.has(dayOfWeekUAE(date))) continue;
       for (const hour of Array.from(bulkHours).sort((a, b) => a - b)) {
-        const { startAt, endAt } = uaeHourToUtcRange(date, hour);
-        if (new Date(startAt) <= now) continue;
-        if (existingKeys.has(new Date(startAt).toISOString())) continue;
+        const { startAt } = uaeHourToUtcRange(date, hour);
+        if (new Date(startAt) <= now || existingKeys.has(new Date(startAt).toISOString())) continue;
         toCreate.push({ date, hour });
-        // Optimistically mark as existing so we don't double-create on retry
         existingKeys.add(new Date(startAt).toISOString());
-        void endAt; // used below
       }
     }
 
     if (toCreate.length === 0) {
       setNotice('All selected slots already exist for the next 3 weeks.');
-      setBulkSaving(false);
-      return;
+      setBulkSaving(false); return;
     }
 
-    let done = 0;
-    let failed = 0;
+    let done = 0, failed = 0;
     for (const { date, hour } of toCreate) {
       const { startAt, endAt } = uaeHourToUtcRange(date, hour);
       setBulkProgress(`Creating ${done + 1} / ${toCreate.length}…`);
       try {
-        await bookingRequest(getToken, '/slots', {
-          method: 'POST',
-          body: JSON.stringify({ startAt, endAt }),
-        });
+        await bookingRequest(getToken, '/slots', { method: 'POST', body: JSON.stringify({ startAt, endAt }) });
         done++;
-      } catch {
-        failed++;
-      }
+      } catch { failed++; }
     }
 
     setBulkProgress('');
-    setNotice(
-      failed > 0
-        ? `${done} slot(s) created, ${failed} failed (overlaps or errors).`
-        : `${done} slot(s) created across the next 3 weeks.`,
-    );
+    setNotice(failed > 0 ? `${done} created, ${failed} failed.` : `${done} slots created across the next 3 weeks.`);
     await loadData();
     setBulkSaving(false);
   }
 
-  // ── Remove ────────────────────────────────────────────────────────────────
-
-  async function removeSlot(slotId: string) {
-    if (!isConfigured) return;
-    setError(''); setNotice('');
-    try {
-      await bookingRequest(getToken, `/slots/${encodeURIComponent(slotId)}`, { method: 'DELETE' });
-      setNotice('Slot removed.');
-      await loadData();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not remove the slot.');
-    }
-  }
-
-  // ── Render guards ─────────────────────────────────────────────────────────
-
-  if (!ready || loading) {
-    return <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-600">Loading booking management…</main>;
-  }
+  if (!ready || loading) return <main className="mx-auto max-w-6xl px-4 py-16 text-center text-slate-600">Loading…</main>;
 
   if (!user || isAdmin === false) {
     return (
@@ -268,221 +229,181 @@ export default function AdminBookingsPage() {
     );
   }
 
-  // Preview: which dates + hours will bulk-create
-  const futureDates = nextDaysUAE(21);
-  const bulkPreview = futureDates.filter((d) => bulkDays.has(dayOfWeekUAE(d)));
+  const bookedSlots = slots.filter(s => s.isBooked);
 
   return (
-    <main className="min-h-[70vh] bg-slate-50 px-4 py-10 sm:py-14">
-      <div className="mx-auto max-w-5xl">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-indigo-600">Admin</p>
-        <h1 className="text-3xl font-bold text-slate-900">Booking management</h1>
-        <p className="mt-2 text-slate-600">Manage available slots. All times in UAE (GST, UTC+4).</p>
-
-        {error  && <p role="alert"   className="mt-5 rounded-lg border border-red-200   bg-red-50   p-3 text-sm text-red-800"  >{error}</p>}
-        {notice && <p role="status"  className="mt-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
-
-        {/* ── Bulk 3-week section ── */}
-        <section className="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-2">
-            <CalendarRange className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-bold text-indigo-900">Bulk — next 3 weeks</h2>
+    <main className="min-h-[70vh] bg-slate-50 px-2 py-10 sm:px-4 sm:py-14">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-indigo-600">Admin</p>
+            <h1 className="text-3xl font-bold text-slate-900">Booking management</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Click any cell to add or remove a slot. Times in UAE (GST, UTC+4).
+              <span className="ml-3 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-indigo-100 border border-indigo-300" /> Available</span>
+              <span className="ml-2 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-amber-200 border border-amber-400" /> Booked</span>
+            </p>
           </div>
-          <p className="mb-4 text-sm text-indigo-700">
-            Pick which days of the week and which hours. All matching slots for the next 21 days will be created at once. Already-existing slots are skipped.
-          </p>
-
-          {/* Day-of-week picker */}
-          <p className="mb-2 text-sm font-semibold text-slate-700">Days of the week</p>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {DAYS_OF_WEEK.map(({ label, value }) => {
-              const on = bulkDays.has(value);
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setBulkDays((prev) => { const n = new Set(prev); on ? n.delete(value) : n.add(value); return n; })}
-                  className={`rounded-lg border px-4 py-2 text-sm font-semibold transition-all
-                    ${on ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'}`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Hour picker */}
-          <p className="mb-2 text-sm font-semibold text-slate-700">Hours to open each selected day</p>
-          <div className="mb-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-9">
-            {HOURS.map((h) => {
-              const on = bulkHours.has(h);
-              return (
-                <button
-                  key={h}
-                  type="button"
-                  onClick={() => setBulkHours((prev) => { const n = new Set(prev); on ? n.delete(h) : n.add(h); return n; })}
-                  className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-all
-                    ${on ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'}`}
-                >
-                  {formatHour(h)}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Preview */}
-          {bulkPreview.length > 0 && bulkHours.size > 0 && (
-            <div className="mb-4 rounded-lg border border-indigo-200 bg-white p-3 text-xs text-slate-600">
-              <span className="font-semibold text-slate-800">Preview — </span>
-              {bulkPreview.length} day(s) × {bulkHours.size} hour(s) ={' '}
-              <span className="font-semibold text-indigo-700">
-                up to {bulkPreview.length * bulkHours.size} slots
-              </span>
-              {' '}({bulkPreview.map(formatDateLabel).join(', ')})
-            </div>
-          )}
-
-          {bulkProgress && (
-            <p className="mb-3 text-sm font-medium text-indigo-700">{bulkProgress}</p>
-          )}
-
           <button
-            type="button"
-            disabled={bulkSaving || bulkDays.size === 0 || bulkHours.size === 0}
-            onClick={() => void addBulkSlots()}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            onClick={() => setShowBulk(v => !v)}
+            className="inline-flex items-center gap-2 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
           >
             <CalendarRange className="h-4 w-4" />
-            {bulkSaving ? bulkProgress || 'Creating slots…' : 'Create slots for next 3 weeks'}
+            {showBulk ? 'Hide bulk tool' : 'Bulk — next 3 weeks'}
           </button>
-        </section>
+        </div>
 
-        {/* ── Per-day section ── */}
-        <form onSubmit={addSlots} className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-2">
-            <CalendarPlus className="h-5 w-5 text-slate-600" />
-            <h2 className="text-lg font-bold text-slate-900">Add slots for a specific date</h2>
-          </div>
+        {error  && <p role="alert"  className="mb-4 rounded-lg border border-red-200   bg-red-50   p-3 text-sm text-red-800"  >{error}</p>}
+        {notice && <p role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
 
-          <div className="mb-4">
-            <label className="text-sm font-semibold text-slate-700">
-              Date (UAE)
-              <input
-                type="date"
-                required
-                min={todayUAE()}
-                value={dateValue}
-                onChange={(e) => { setDateValue(e.target.value); setSelectedHours(new Set()); }}
-                className="mt-1 block w-48 rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900"
-              />
-            </label>
-          </div>
+        {/* ── Bulk panel ── */}
+        {showBulk && (
+          <section className="mb-6 rounded-xl border border-indigo-200 bg-indigo-50 p-5">
+            <h2 className="mb-3 text-base font-bold text-indigo-900">Bulk create for next 3 weeks</h2>
+            <p className="mb-3 text-sm font-semibold text-slate-700">Days of the week</p>
+            <div className="mb-4 flex flex-wrap gap-2">
+              {WEEKDAYS.map(({ label, dow }) => {
+                const on = bulkDays.has(dow);
+                return (
+                  <button key={dow} type="button"
+                    onClick={() => setBulkDays(p => { const n = new Set(p); on ? n.delete(dow) : n.add(dow); return n; })}
+                    className={`rounded-lg border px-4 py-2 text-sm font-semibold transition-all ${on ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400'}`}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Hours</p>
+            <div className="mb-4 grid grid-cols-5 gap-1.5 sm:grid-cols-9">
+              {HOURS.map(h => {
+                const on = bulkHours.has(h);
+                return (
+                  <button key={h} type="button"
+                    onClick={() => setBulkHours(p => { const n = new Set(p); on ? n.delete(h) : n.add(h); return n; })}
+                    className={`rounded-lg border py-1.5 text-xs font-semibold transition-all ${on ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400'}`}>
+                    {formatHour(h)}
+                  </button>
+                );
+              })}
+            </div>
+            {bulkDays.size > 0 && bulkHours.size > 0 && (
+              <p className="mb-3 text-xs text-slate-600">
+                Up to <strong>{nextDaysUAE(21).filter(d => bulkDays.has(dayOfWeekUAE(d))).length * bulkHours.size}</strong> slots across the next 21 days.
+              </p>
+            )}
+            {bulkProgress && <p className="mb-2 text-sm font-medium text-indigo-700">{bulkProgress}</p>}
+            <button type="button" disabled={bulkSaving || bulkDays.size === 0 || bulkHours.size === 0}
+              onClick={() => void addBulkSlots()}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+              <CalendarRange className="h-4 w-4" />
+              {bulkSaving ? (bulkProgress || 'Creating…') : 'Create slots'}
+            </button>
+          </section>
+        )}
 
-          {dateValue && (
-            <>
-              <p className="mb-2 text-sm font-semibold text-slate-700">Select hours to open</p>
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-9">
-                {HOURS.map((h) => {
-                  const { startAt } = uaeHourToUtcRange(dateValue, h);
-                  const alreadyExists = slots.some(
-                    (s) => new Date(s.startAt).toISOString() === new Date(startAt).toISOString(),
-                  );
-                  const selected = selectedHours.has(h);
+        {/* ── Week navigation ── */}
+        <div className="mb-3 flex items-center gap-3">
+          <button onClick={() => setWeekOf(w => addDays(w, -7))}
+            className="rounded-lg border border-slate-300 bg-white p-2 hover:bg-slate-100">
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="text-base font-semibold text-slate-800">{formatMonthYear(weekOf)}</span>
+          <button onClick={() => setWeekOf(w => addDays(w, 7))}
+            className="rounded-lg border border-slate-300 bg-white p-2 hover:bg-slate-100">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          <button onClick={() => setWeekOf(weekStart(todayUAE()))}
+            className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            Today
+          </button>
+        </div>
+
+        {/* ── Calendar grid ── */}
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="min-w-full border-collapse text-xs">
+            <thead>
+              <tr>
+                <th className="w-14 border-b border-r border-slate-200 bg-slate-50 py-2 text-center text-slate-400 font-normal">UAE</th>
+                {weekDates.map(date => {
+                  const isToday = date === todayUAE();
                   return (
-                    <button
-                      key={h}
-                      type="button"
-                      disabled={alreadyExists}
-                      onClick={() => toggleHour(h)}
-                      className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-all
-                        ${alreadyExists
-                          ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                          : selected
-                          ? 'border-indigo-500 bg-indigo-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'}`}
-                    >
-                      {formatHour(h)}
-                      {alreadyExists && <span className="ml-1 text-[9px]">✓</span>}
-                    </button>
+                    <th key={date} className={`border-b border-r border-slate-200 py-2 px-1 text-center font-semibold ${isToday ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'}`}>
+                      {formatDayHeader(date)}
+                    </th>
                   );
                 })}
-              </div>
-              <button
-                type="submit"
-                disabled={saving || selectedHours.size === 0}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                <CalendarPlus className="h-4 w-4" />
-                {saving ? 'Adding…' : `Add ${selectedHours.size || ''} slot${selectedHours.size !== 1 ? 's' : ''}`}
-              </button>
-            </>
-          )}
-        </form>
+              </tr>
+            </thead>
+            <tbody>
+              {HOURS.map(hour => (
+                <tr key={hour} className="group">
+                  <td className="border-b border-r border-slate-100 bg-slate-50 py-1 text-center text-slate-400 font-normal leading-none">
+                    {formatHour(hour)}
+                  </td>
+                  {weekDates.map(date => {
+                    const slot = slotMap.get(`${date}|${hour}`);
+                    const isPast = new Date(`${date}T${String(hour).padStart(2,'0')}:00:00+04:00`) <= new Date();
+                    const isBooked = slot?.isBooked ?? false;
+                    const hasSlot = !!slot;
 
-        {/* ── Existing slots ── */}
-        <section className="mt-10">
-          <h2 className="mb-3 text-xl font-bold text-slate-900">
-            All slots
-            <span className="ml-2 text-base font-normal text-slate-500">
-              ({slots.filter((s) => s.isBooked).length} booked, {slots.filter((s) => !s.isBooked).length} available)
-            </span>
-          </h2>
-          <div className="space-y-3">
-            {[...slots]
-              .sort((a, b) => {
-                if (a.isBooked && !b.isBooked) return -1;
-                if (!a.isBooked && b.isBooked) return 1;
-                return new Date(a.startAt).getTime() - new Date(b.startAt).getTime();
-              })
-              .map((slot) => {
-                const booking = slot.booking;
-                return (
-                  <article
-                    key={slot.id}
-                    className={`rounded-xl border p-4 shadow-sm ${slot.isBooked ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'}`}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-slate-900">
-                          {formatUAE(slot.startAt)} –{' '}
-                          {new Intl.DateTimeFormat('en-AE', {
-                            timeZone: UAE_TZ,
-                            hour: 'numeric',
-                            minute: '2-digit',
-                            hour12: true,
-                          }).format(new Date(slot.endAt))}
-                        </p>
-                        <p className={`mt-1 text-sm font-medium ${slot.isBooked ? 'text-amber-700' : 'text-green-700'}`}>
-                          {slot.isBooked ? '● Booked' : '● Available'}
-                        </p>
-                      </div>
-                      {!slot.isBooked && (
-                        <button
-                          type="button"
-                          onClick={() => void removeSlot(slot.id)}
-                          className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" /> Remove
-                        </button>
-                      )}
-                    </div>
-                    {booking && (
-                      <div className="mt-3 rounded-lg border border-amber-200 bg-white p-3 text-sm text-slate-700">
+                    let cellClass = 'relative border-b border-r border-slate-100 py-1 px-1 text-center transition-all ';
+                    if (isPast) {
+                      cellClass += 'bg-slate-50 cursor-not-allowed';
+                    } else if (isBooked) {
+                      cellClass += 'bg-amber-100 cursor-default';
+                    } else if (hasSlot) {
+                      cellClass += 'bg-indigo-50 hover:bg-indigo-100 cursor-pointer';
+                    } else {
+                      cellClass += 'bg-white hover:bg-green-50 cursor-pointer';
+                    }
+
+                    return (
+                      <td key={date} className={cellClass}
+                        onClick={() => !isPast && !saving && void toggleCell(date, hour)}
+                        title={isBooked ? `Booked — ${slot?.booking?.question ?? ''}` : hasSlot ? 'Click to remove' : isPast ? 'Past' : 'Click to add'}>
+                        {isBooked && (
+                          <span className="inline-block h-2 w-2 rounded-full bg-amber-500" title={slot?.booking?.question} />
+                        )}
+                        {hasSlot && !isBooked && (
+                          <span className="inline-block h-2 w-2 rounded-full bg-indigo-500" />
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* ── Booked slots detail ── */}
+        {bookedSlots.length > 0 && (
+          <section className="mt-8">
+            <h2 className="mb-3 text-lg font-bold text-slate-900">
+              Booked sessions <span className="text-base font-normal text-slate-500">({bookedSlots.length})</span>
+            </h2>
+            <div className="space-y-3">
+              {bookedSlots
+                .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
+                .map(slot => (
+                  <article key={slot.id} className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+                    <p className="font-semibold text-slate-900">
+                      {new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(slot.startAt))}
+                      {' – '}
+                      {new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(slot.endAt))}
+                    </p>
+                    {slot.booking && (
+                      <div className="mt-2 rounded-lg border border-amber-200 bg-white p-3 text-sm">
                         <p className="font-semibold text-slate-800">Student question:</p>
-                        <p className="mt-1 whitespace-pre-wrap text-slate-700">{booking.question}</p>
-                        <p className="mt-2 text-xs text-slate-400">Student ID: {booking.studentUserId}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-slate-700">{slot.booking.question}</p>
+                        <p className="mt-2 text-xs text-slate-400">ID: {slot.booking.studentUserId}</p>
                       </div>
                     )}
                   </article>
-                );
-              })}
-            {slots.length === 0 && (
-              <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
-                No slots created yet.
-              </p>
-            )}
-          </div>
-        </section>
+                ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useSession, useUser } from '@clerk/nextjs';
-import { AlertCircle, CalendarClock, CheckCircle2, RefreshCw } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import {
   BookingSlot,
   StudentBooking,
@@ -10,78 +10,67 @@ import {
   isBookingApiConfigured,
 } from '@/lib/booking-api';
 
-// ── UAE timezone helpers ──────────────────────────────────────────────────────
+// ── UAE helpers ───────────────────────────────────────────────────────────────
 
 const UAE_TZ = 'Asia/Dubai';
 
-function toUAEParts(iso: string) {
-  const d = new Date(iso);
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: UAE_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(d);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: parseInt(get('hour'), 10) };
+function todayUAE(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(new Date());
 }
 
-function formatDate(dateStr: string) {
-  // dateStr = 'YYYY-MM-DD'
+function weekStart(dateStr: string): string {
+  const d = new Date(`${dateStr}T12:00:00+04:00`);
+  const day = d.getDay();
+  d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(d);
+}
+
+function addDays(dateStr: string, n: number): string {
+  const d = new Date(`${dateStr}T12:00:00+04:00`);
+  d.setDate(d.getDate() + n);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: UAE_TZ }).format(d);
+}
+
+function formatDayHeader(dateStr: string) {
   return new Intl.DateTimeFormat('en-AE', {
-    timeZone: UAE_TZ,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
+    timeZone: UAE_TZ, weekday: 'short', day: 'numeric', month: 'short',
   }).format(new Date(`${dateStr}T12:00:00+04:00`));
 }
 
-function formatHour(hour: number) {
-  const h = hour % 12 === 0 ? 12 : hour % 12;
-  const ampm = hour < 12 ? 'AM' : 'PM';
-  return `${h}:00 ${ampm}`;
+function formatMonthYear(dateStr: string) {
+  return new Intl.DateTimeFormat('en-AE', {
+    timeZone: UAE_TZ, month: 'long', year: 'numeric',
+  }).format(new Date(`${dateStr}T12:00:00+04:00`));
 }
 
-function formatHourRange(startIso: string, endIso: string) {
+function formatHour(h: number) {
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+function formatFullTime(startIso: string, endIso: string) {
   const fmt = (iso: string) =>
-    new Intl.DateTimeFormat('en-AE', {
-      timeZone: UAE_TZ,
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }).format(new Date(iso));
-  return `${fmt(startIso)} – ${fmt(endIso)}`;
+    new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
+  const day = new Intl.DateTimeFormat('en-AE', {
+    timeZone: UAE_TZ, weekday: 'long', day: 'numeric', month: 'long',
+  }).format(new Date(startIso));
+  return `${day}, ${fmt(startIso)} – ${fmt(endIso)}`;
 }
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-type DayGroup = {
-  date: string; // 'YYYY-MM-DD' in UAE
-  label: string;
-  slots: BookingSlot[];
-};
-
-function groupByDay(slots: BookingSlot[]): DayGroup[] {
-  const map = new Map<string, BookingSlot[]>();
-  for (const slot of slots) {
-    const { date } = toUAEParts(slot.startAt);
-    if (!map.has(date)) map.set(date, []);
-    map.get(date)!.push(slot);
-  }
-  return Array.from(map.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, daySlots]) => ({
-      date,
-      label: formatDate(date),
-      slots: daySlots.sort((a, b) =>
-        toUAEParts(a.startAt).hour - toUAEParts(b.startAt).hour,
-      ),
-    }));
+function isoToUAEDateHour(iso: string): { date: string; hour: number } {
+  const d = new Date(iso);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: UAE_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find(p => p.type === t)?.value ?? '';
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    hour: parseInt(get('hour'), 10),
+  };
 }
+
+const HOURS = Array.from({ length: 17 }, (_, i) => i + 6); // 6 AM – 10 PM
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -89,33 +78,25 @@ export default function BookingClient() {
   const { isLoaded: isUserLoaded, user } = useUser();
   const { isLoaded: isSessionLoaded, session } = useSession();
   const isConfigured = isBookingApiConfigured();
-  const getToken = useCallback(
-    () => session?.getToken() ?? Promise.resolve(null),
-    [session],
-  );
+  const getToken = useCallback(() => session?.getToken() ?? Promise.resolve(null), [session]);
 
-  const [slots, setSlots] = useState<BookingSlot[]>([]);
-  const [myBookings, setMyBookings] = useState<StudentBooking[]>([]);
-  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
-  const [question, setQuestion] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [slots, setSlots]               = useState<BookingSlot[]>([]);
+  const [myBookings, setMyBookings]     = useState<StudentBooking[]>([]);
+  const [weekOf, setWeekOf]             = useState(() => weekStart(todayUAE()));
+  const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
+  const [question, setQuestion]         = useState('');
+  const [loading, setLoading]           = useState(true);
+  const [submitting, setSubmitting]     = useState(false);
+  const [error, setError]               = useState('');
+  const [notice, setNotice]             = useState('');
   const ready = isUserLoaded && isSessionLoaded;
 
   const loadBookings = useCallback(async () => {
     if (!ready || !user) return;
-    if (!isConfigured) {
-      setError('Booking is not configured. Please contact the site administrator.');
-      return;
-    }
+    if (!isConfigured) { setError('Booking is not configured.'); return; }
     setError('');
     try {
-      const result = await bookingRequest<{
-        slots: BookingSlot[];
-        bookings: StudentBooking[];
-      }>(getToken, '/slots');
+      const result = await bookingRequest<{ slots: BookingSlot[]; bookings: StudentBooking[] }>(getToken, '/slots');
       setSlots(result.slots);
       setMyBookings(result.bookings);
     } catch (caught) {
@@ -133,16 +114,14 @@ export default function BookingClient() {
 
   async function submitBooking(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedSlotId || !isConfigured) return;
-    setError('');
-    setNotice('');
-    setSubmitting(true);
+    if (!selectedSlot || !isConfigured) return;
+    setError(''); setNotice(''); setSubmitting(true);
     try {
       await bookingRequest(getToken, '/book', {
         method: 'POST',
-        body: JSON.stringify({ slotId: selectedSlotId, question }),
+        body: JSON.stringify({ slotId: selectedSlot.id, question }),
       });
-      setSelectedSlotId(null);
+      setSelectedSlot(null);
       setQuestion('');
       setNotice('Your booking is confirmed.');
       await loadBookings();
@@ -154,20 +133,14 @@ export default function BookingClient() {
       } else {
         setError(message);
       }
-    } finally {
-      setSubmitting(false);
-    }
+    } finally { setSubmitting(false); }
   }
 
-  if (!ready || loading) {
-    return <main className="mx-auto max-w-4xl px-4 py-16 text-center text-slate-600">Loading available slots…</main>;
-  }
-  if (!user) {
-    return <main className="mx-auto max-w-4xl px-4 py-16 text-center text-slate-700">Sign in to book a session.</main>;
-  }
+  if (!ready || loading) return <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-600">Loading…</main>;
+  if (!user)             return <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-700">Sign in to book a session.</main>;
   if (!isConfigured) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-16">
+      <main className="mx-auto max-w-5xl px-4 py-16">
         <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
           Booking is not configured. Please contact the site administrator.
         </p>
@@ -175,115 +148,139 @@ export default function BookingClient() {
     );
   }
 
-  const days = groupByDay(slots);
-  const myBookingIds = new Set(myBookings.map((b) => b.slotId));
-  const selectedSlot = slots.find((s) => s.id === selectedSlotId);
+  const weekDates = Array.from({ length: 7 }, (_, i) => addDays(weekOf, i));
+
+  // Map: "YYYY-MM-DD|HH" -> slot
+  const slotMap = new Map<string, BookingSlot>();
+  for (const slot of slots) {
+    const { date, hour } = isoToUAEDateHour(slot.startAt);
+    slotMap.set(`${date}|${hour}`, slot);
+  }
+
+  const myBookingSlotIds = new Set(myBookings.map(b => b.slotId));
 
   return (
-    <main className="min-h-[70vh] bg-slate-50 px-4 py-10 sm:py-14">
-      <div className="mx-auto max-w-4xl">
+    <main className="min-h-[70vh] bg-slate-50 px-2 py-10 sm:px-4 sm:py-14">
+      <div className="mx-auto max-w-5xl">
 
         {/* Header */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-indigo-600">Student sessions</p>
+            <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-indigo-600">Student sessions</p>
             <h1 className="text-3xl font-bold text-slate-900">Book a slot</h1>
-            <p className="mt-2 text-slate-600">Pick an hour and include the question you want help with.</p>
+            <p className="mt-1 text-sm text-slate-500">
+              Click an available slot to book it. Times in UAE (GST, UTC+4).
+              <span className="ml-3 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-indigo-100 border border-indigo-300" /> Available</span>
+              <span className="ml-2 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-slate-200 border border-slate-300" /> Booked</span>
+              <span className="ml-2 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-green-100 border border-green-400" /> Yours</span>
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadBookings()}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-          >
+          <button type="button" onClick={() => void loadBookings()}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
         </div>
 
-        {error && <p role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error  && <p role="alert"  className="mb-5 rounded-lg border border-red-200   bg-red-50   p-3 text-sm text-red-800"  >{error}</p>}
         {notice && <p role="status" className="mb-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
 
-        {/* Day groups */}
-        {days.length === 0 && !error && (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">
-            No upcoming slots are available yet. Check back later.
-          </div>
-        )}
-
-        <div className="space-y-8">
-          {days.map((day) => (
-            <section key={day.date}>
-              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-700">
-                <CalendarClock className="h-4 w-4 text-indigo-500" />
-                {day.label}
-              </h2>
-
-              {/* Hourly grid */}
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                {day.slots.map((slot) => {
-                  const isBooked = slot.isBooked;
-                  const isMine = myBookingIds.has(slot.id);
-                  const isSelected = selectedSlotId === slot.id;
-                  const { hour } = toUAEParts(slot.startAt);
-
-                  let cardClass = 'relative rounded-xl border p-3 text-center transition-all ';
-                  let labelClass = 'text-sm font-semibold ';
-                  let subClass = 'mt-0.5 text-xs ';
-
-                  if (isMine) {
-                    cardClass += 'border-green-300 bg-green-50 cursor-default';
-                    labelClass += 'text-green-800';
-                    subClass += 'text-green-600';
-                  } else if (isBooked) {
-                    cardClass += 'border-slate-200 bg-slate-100 cursor-not-allowed opacity-70';
-                    labelClass += 'text-slate-500';
-                    subClass += 'text-slate-400';
-                  } else if (isSelected) {
-                    cardClass += 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200 cursor-pointer';
-                    labelClass += 'text-indigo-900';
-                    subClass += 'text-indigo-600';
-                  } else {
-                    cardClass += 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 cursor-pointer';
-                    labelClass += 'text-slate-900';
-                    subClass += 'text-slate-500';
-                  }
-
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      disabled={isBooked && !isMine}
-                      onClick={() => {
-                        if (isBooked) return;
-                        setSelectedSlotId(isSelected ? null : slot.id);
-                        setError('');
-                      }}
-                      className={cardClass}
-                      aria-pressed={isSelected}
-                      aria-label={`${formatHour(hour)}${isBooked ? ' – booked' : ''}`}
-                    >
-                      <p className={labelClass}>{formatHour(hour)}</p>
-                      <p className={subClass}>
-                        {isMine ? 'Your booking' : isBooked ? 'Booked' : formatHourRange(slot.startAt, slot.endAt)}
-                      </p>
-                      {isSelected && (
-                        <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[9px] text-white font-bold">✓</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+        {/* Week navigation */}
+        <div className="mb-3 flex items-center gap-3">
+          <button onClick={() => setWeekOf(w => addDays(w, -7))}
+            className="rounded-lg border border-slate-300 bg-white p-2 hover:bg-slate-100">
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="text-base font-semibold text-slate-800">{formatMonthYear(weekOf)}</span>
+          <button onClick={() => setWeekOf(w => addDays(w, 7))}
+            className="rounded-lg border border-slate-300 bg-white p-2 hover:bg-slate-100">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          <button onClick={() => setWeekOf(weekStart(todayUAE()))}
+            className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            Today
+          </button>
         </div>
 
-        {/* Booking form — appears when a slot is selected */}
+        {/* Calendar grid */}
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="min-w-full border-collapse text-xs">
+            <thead>
+              <tr>
+                <th className="w-12 border-b border-r border-slate-200 bg-slate-50 py-2 text-center text-slate-400 font-normal">UAE</th>
+                {weekDates.map(date => {
+                  const isToday = date === todayUAE();
+                  return (
+                    <th key={date} className={`border-b border-r border-slate-200 py-2 px-1 text-center font-semibold ${isToday ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'}`}>
+                      {formatDayHeader(date)}
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {HOURS.map(hour => (
+                <tr key={hour}>
+                  <td className="border-b border-r border-slate-100 bg-slate-50 py-1 text-center text-slate-400 font-normal">
+                    {formatHour(hour)}
+                  </td>
+                  {weekDates.map(date => {
+                    const slot = slotMap.get(`${date}|${hour}`);
+                    const isPast = new Date(`${date}T${String(hour).padStart(2, '0')}:00:00+04:00`) <= new Date();
+                    const isMine = slot ? myBookingSlotIds.has(slot.id) : false;
+                    const isBooked = slot?.isBooked ?? false;
+                    const isSelected = selectedSlot?.id === slot?.id;
+                    const hasSlot = !!slot;
+
+                    let cellClass = 'border-b border-r border-slate-100 py-1 px-1 text-center transition-all ';
+                    let dot = null;
+
+                    if (isMine) {
+                      cellClass += 'bg-green-100 cursor-default';
+                      dot = <span className="inline-block h-2 w-2 rounded-full bg-green-600" />;
+                    } else if (isBooked) {
+                      cellClass += 'bg-slate-100 cursor-not-allowed';
+                      dot = <span className="inline-block h-2 w-2 rounded-full bg-slate-400" />;
+                    } else if (isSelected) {
+                      cellClass += 'bg-indigo-200 cursor-pointer ring-2 ring-inset ring-indigo-400';
+                      dot = <span className="inline-block h-2 w-2 rounded-full bg-indigo-700" />;
+                    } else if (hasSlot && !isPast) {
+                      cellClass += 'bg-indigo-50 hover:bg-indigo-100 cursor-pointer';
+                      dot = <span className="inline-block h-2 w-2 rounded-full bg-indigo-400" />;
+                    } else if (isPast) {
+                      cellClass += 'bg-slate-50 cursor-not-allowed';
+                    } else {
+                      cellClass += 'bg-white';
+                    }
+
+                    return (
+                      <td key={date} className={cellClass}
+                        onClick={() => {
+                          if (!hasSlot || isBooked || isMine || isPast) return;
+                          setSelectedSlot(isSelected ? null : slot);
+                          setError('');
+                        }}
+                        title={
+                          isMine    ? 'Your booking' :
+                          isBooked  ? 'Already booked' :
+                          hasSlot   ? `Available — click to select` :
+                          ''
+                        }>
+                        {dot}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Booking form */}
         {selectedSlot && (
-          <form
-            onSubmit={submitBooking}
-            className="mt-8 rounded-xl border border-indigo-100 bg-white p-5 shadow-sm"
-          >
+          <form onSubmit={submitBooking}
+            className="mt-6 rounded-xl border border-indigo-200 bg-white p-5 shadow-sm">
             <p className="mb-3 text-sm font-semibold text-indigo-700">
-              Selected: {formatHourRange(selectedSlot.startAt, selectedSlot.endAt)} · {formatDate(toUAEParts(selectedSlot.startAt).date)}
+              Selected: {formatFullTime(selectedSlot.startAt, selectedSlot.endAt)}
             </p>
             <label htmlFor="booking-question" className="mb-2 block font-semibold text-slate-900">
               What would you like help with?
@@ -291,47 +288,32 @@ export default function BookingClient() {
             <textarea
               id="booking-question"
               value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              minLength={3}
-              maxLength={1200}
-              required
-              rows={4}
+              onChange={e => setQuestion(e.target.value)}
+              minLength={3} maxLength={1200} required rows={4}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              placeholder="Describe your question or topic for this session (3–1200 characters)."
+              placeholder="Describe your question or topic (3–1200 characters)."
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={submitting || question.trim().length < 3}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <button type="submit" disabled={submitting || question.trim().length < 3}
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
                 {submitting ? 'Booking…' : <><CheckCircle2 className="h-4 w-4" /> Confirm booking</>}
               </button>
-              <button
-                type="button"
-                onClick={() => setSelectedSlotId(null)}
-                className="text-sm text-slate-500 hover:text-slate-700"
-              >
-                Cancel
-              </button>
+              <button type="button" onClick={() => setSelectedSlot(null)}
+                className="text-sm text-slate-500 hover:text-slate-700">Cancel</button>
             </div>
           </form>
         )}
 
-        {/* My bookings summary */}
+        {/* My bookings */}
         {myBookings.length > 0 && (
-          <section className="mt-10">
+          <section className="mt-8">
             <h2 className="mb-3 text-lg font-bold text-slate-900">Your bookings</h2>
             <div className="space-y-2">
-              {myBookings.map((b) => {
-                const slot = slots.find((s) => s.id === b.slotId);
+              {myBookings.map(b => {
+                const slot = slots.find(s => s.id === b.slotId);
                 return (
-                  <div key={b.slotId} className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-slate-700">
-                    {slot && (
-                      <p className="font-semibold text-green-800">
-                        {formatHourRange(slot.startAt, slot.endAt)} · {formatDate(toUAEParts(slot.startAt).date)}
-                      </p>
-                    )}
+                  <div key={b.slotId} className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
+                    {slot && <p className="font-semibold text-green-800">{formatFullTime(slot.startAt, slot.endAt)}</p>}
                     <p className="mt-1 text-slate-600">Your question: {b.question}</p>
                   </div>
                 );
