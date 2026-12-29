@@ -72,7 +72,9 @@ export const ModelName = {
   ExamAttempt: 'ExamAttempt',
   VideoToken: 'VideoToken',
   BookingSlot: 'BookingSlot',
-  Booking: 'Booking'
+  Booking: 'Booking',
+  WeeklyProgressReport: 'WeeklyProgressReport',
+  Certificate: 'Certificate'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -431,6 +433,37 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const WeeklyProgressReportScalarFieldEnum = {
+  id: 'id',
+  clerkUserId: 'clerkUserId',
+  weekLabel: 'weekLabel',
+  topicsCount: 'topicsCount',
+  testsCount: 'testsCount',
+  avgScore: 'avgScore',
+  attendance: 'attendance',
+  notes: 'notes',
+  entries: 'entries',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyProgressReportScalarFieldEnum = (typeof WeeklyProgressReportScalarFieldEnum)[keyof typeof WeeklyProgressReportScalarFieldEnum]
+
+
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  clerkUserId: 'clerkUserId',
+  studentName: 'studentName',
+  courseTitle: 'courseTitle',
+  issuedAt: 'issuedAt',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
 
 
 export const SortOrder = {

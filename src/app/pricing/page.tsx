@@ -53,8 +53,9 @@ const comparisonFeatures = [
     features: [
       { name: 'IITian Mentor Access',          free: false, chapter: false, combo: false, subject: true },
       { name: '1-on-1 Doubt Sessions',         free: false, chapter: false, combo: false, subject: '4/month' },
-      { name: 'Live Problem-Solving Sessions', free: false, chapter: false, combo: false, subject: true },
+      { name: 'Live Problem-Solving Sessions', free: false, chapter: false, combo: true,  subject: true },
       { name: 'WhatsApp Study Group',          free: false, chapter: false, combo: false, subject: true },
+      { name: 'Free XP Pen Tablet (AED 79)',   free: false, chapter: false, combo: false, subject: true },
     ],
   },
   {

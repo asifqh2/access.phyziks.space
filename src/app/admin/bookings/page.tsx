@@ -239,9 +239,9 @@ export default function AdminBookingsPage() {
             <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-indigo-600">Admin</p>
             <h1 className="text-3xl font-bold text-slate-900">Booking management</h1>
             <p className="mt-1 text-sm text-slate-500">
-              Click any cell to add or remove a slot. Times in UAE (GST, UTC+4).
-              <span className="ml-3 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-indigo-100 border border-indigo-300" /> Available</span>
-              <span className="ml-2 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-amber-200 border border-amber-400" /> Booked</span>
+              Click empty cell to add a slot, click <strong>Open</strong> to remove it. Times in UAE (GST, UTC+4).
+              <span className="ml-3 inline-flex items-center gap-1.5"><span className="inline-block rounded-md bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">Open</span> Available slot</span>
+              <span className="ml-3 inline-flex items-center gap-1.5"><span className="inline-block rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">Booked</span> Student booked</span>
             </p>
           </div>
           <button
@@ -346,27 +346,35 @@ export default function AdminBookingsPage() {
                     const isBooked = slot?.isBooked ?? false;
                     const hasSlot = !!slot;
 
-                    let cellClass = 'relative border-b border-r border-slate-100 py-1 px-1 text-center transition-all ';
-                    if (isPast) {
-                      cellClass += 'bg-slate-50 cursor-not-allowed';
-                    } else if (isBooked) {
-                      cellClass += 'bg-amber-100 cursor-default';
-                    } else if (hasSlot) {
-                      cellClass += 'bg-indigo-50 hover:bg-indigo-100 cursor-pointer';
-                    } else {
-                      cellClass += 'bg-white hover:bg-green-50 cursor-pointer';
+                    // No slot → blank
+                    if (!hasSlot) {
+                      return (
+                        <td key={date}
+                          className={`border-b border-r border-slate-100 py-2 px-1 text-center ${isPast ? 'bg-slate-50' : 'bg-white hover:bg-green-50 cursor-pointer transition-colors'}`}
+                          onClick={() => !isPast && !saving && void toggleCell(date, hour)}
+                          title={isPast ? '' : 'Click to add slot'}>
+                          {!isPast && <span className="invisible group-hover:visible text-slate-300 text-[10px]">+</span>}
+                        </td>
+                      );
                     }
 
+                    // Booked by student
+                    if (isBooked) {
+                      return (
+                        <td key={date} className="border-b border-r border-slate-100 bg-amber-100 py-2 px-1 text-center cursor-default"
+                          title={`Booked — ${slot?.booking?.question ?? ''}`}>
+                          <span className="inline-block rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">Booked</span>
+                        </td>
+                      );
+                    }
+
+                    // Available slot (admin created, not yet booked)
                     return (
-                      <td key={date} className={cellClass}
-                        onClick={() => !isPast && !saving && void toggleCell(date, hour)}
-                        title={isBooked ? `Booked — ${slot?.booking?.question ?? ''}` : hasSlot ? 'Click to remove' : isPast ? 'Past' : 'Click to add'}>
-                        {isBooked && (
-                          <span className="inline-block h-2 w-2 rounded-full bg-amber-500" title={slot?.booking?.question} />
-                        )}
-                        {hasSlot && !isBooked && (
-                          <span className="inline-block h-2 w-2 rounded-full bg-indigo-500" />
-                        )}
+                      <td key={date}
+                        className="border-b border-r border-slate-100 bg-indigo-50 py-2 px-1 text-center cursor-pointer hover:bg-red-50 transition-colors"
+                        onClick={() => !saving && void toggleCell(date, hour)}
+                        title="Click to remove slot">
+                        <span className="inline-block rounded-md bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold text-white leading-tight">Open</span>
                       </td>
                     );
                   })}

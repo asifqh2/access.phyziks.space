@@ -170,9 +170,9 @@ export default function BookingClient() {
             <h1 className="text-3xl font-bold text-slate-900">Book a slot</h1>
             <p className="mt-1 text-sm text-slate-500">
               Click an available slot to book it. Times in UAE (GST, UTC+4).
-              <span className="ml-3 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-indigo-100 border border-indigo-300" /> Available</span>
-              <span className="ml-2 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-slate-200 border border-slate-300" /> Booked</span>
-              <span className="ml-2 inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-green-100 border border-green-400" /> Yours</span>
+              <span className="ml-3 inline-flex items-center gap-1.5"><span className="inline-block rounded-md bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">Book</span> Available</span>
+              <span className="ml-3 inline-flex items-center gap-1.5"><span className="inline-block rounded-md bg-red-400 px-1.5 py-0.5 text-[10px] font-bold text-white">Booked</span> Taken</span>
+              <span className="ml-3 inline-flex items-center gap-1.5"><span className="inline-block rounded-md bg-green-600 px-1.5 py-0.5 text-[10px] font-bold text-white">Yours</span> Your booking</span>
             </p>
           </div>
           <button type="button" onClick={() => void loadBookings()}
@@ -206,7 +206,7 @@ export default function BookingClient() {
           <table className="min-w-full border-collapse text-xs">
             <thead>
               <tr>
-                <th className="w-12 border-b border-r border-slate-200 bg-slate-50 py-2 text-center text-slate-400 font-normal">UAE</th>
+                <th className="w-14 border-b border-r border-slate-200 bg-slate-50 py-2 text-center text-slate-400 font-normal">UAE</th>
                 {weekDates.map(date => {
                   const isToday = date === todayUAE();
                   return (
@@ -220,52 +220,59 @@ export default function BookingClient() {
             <tbody>
               {HOURS.map(hour => (
                 <tr key={hour}>
-                  <td className="border-b border-r border-slate-100 bg-slate-50 py-1 text-center text-slate-400 font-normal">
+                  <td className="border-b border-r border-slate-100 bg-slate-50 py-2 text-center text-slate-400 font-normal">
                     {formatHour(hour)}
                   </td>
                   {weekDates.map(date => {
                     const slot = slotMap.get(`${date}|${hour}`);
-                    const isPast = new Date(`${date}T${String(hour).padStart(2, '0')}:00:00+04:00`) <= new Date();
                     const isMine = slot ? myBookingSlotIds.has(slot.id) : false;
                     const isBooked = slot?.isBooked ?? false;
                     const isSelected = selectedSlot?.id === slot?.id;
-                    const hasSlot = !!slot;
 
-                    let cellClass = 'border-b border-r border-slate-100 py-1 px-1 text-center transition-all ';
-                    let dot = null;
-
-                    if (isMine) {
-                      cellClass += 'bg-green-100 cursor-default';
-                      dot = <span className="inline-block h-2 w-2 rounded-full bg-green-600" />;
-                    } else if (isBooked) {
-                      cellClass += 'bg-slate-100 cursor-not-allowed';
-                      dot = <span className="inline-block h-2 w-2 rounded-full bg-slate-400" />;
-                    } else if (isSelected) {
-                      cellClass += 'bg-indigo-200 cursor-pointer ring-2 ring-inset ring-indigo-400';
-                      dot = <span className="inline-block h-2 w-2 rounded-full bg-indigo-700" />;
-                    } else if (hasSlot && !isPast) {
-                      cellClass += 'bg-indigo-50 hover:bg-indigo-100 cursor-pointer';
-                      dot = <span className="inline-block h-2 w-2 rounded-full bg-indigo-400" />;
-                    } else if (isPast) {
-                      cellClass += 'bg-slate-50 cursor-not-allowed';
-                    } else {
-                      cellClass += 'bg-white';
+                    // No slot created by admin → blank, non-interactive
+                    if (!slot) {
+                      return (
+                        <td key={date} className="border-b border-r border-slate-100 bg-white py-2 px-1" />
+                      );
                     }
 
+                    // Mine (I booked it)
+                    if (isMine) {
+                      return (
+                        <td key={date} className="border-b border-r border-slate-100 bg-green-100 py-2 px-1 text-center" title="Your booking">
+                          <span className="inline-block rounded-md bg-green-600 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">Yours</span>
+                        </td>
+                      );
+                    }
+
+                    // Booked by someone else
+                    if (isBooked) {
+                      return (
+                        <td key={date} className="border-b border-r border-slate-100 bg-red-50 py-2 px-1 text-center" title="Already booked">
+                          <span className="inline-block rounded-md bg-red-400 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">Booked</span>
+                        </td>
+                      );
+                    }
+
+                    // Selected by this student right now
+                    if (isSelected) {
+                      return (
+                        <td key={date}
+                          className="border-b border-r border-indigo-300 bg-indigo-200 py-2 px-1 text-center cursor-pointer ring-2 ring-inset ring-indigo-500"
+                          onClick={() => { setSelectedSlot(null); setError(''); }}
+                          title="Click to deselect">
+                          <span className="inline-block rounded-md bg-indigo-700 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">✓ Pick</span>
+                        </td>
+                      );
+                    }
+
+                    // Available — admin created, not yet booked
                     return (
-                      <td key={date} className={cellClass}
-                        onClick={() => {
-                          if (!hasSlot || isBooked || isMine || isPast) return;
-                          setSelectedSlot(isSelected ? null : slot);
-                          setError('');
-                        }}
-                        title={
-                          isMine    ? 'Your booking' :
-                          isBooked  ? 'Already booked' :
-                          hasSlot   ? `Available — click to select` :
-                          ''
-                        }>
-                        {dot}
+                      <td key={date}
+                        className="border-b border-r border-slate-100 bg-indigo-50 py-2 px-1 text-center cursor-pointer hover:bg-indigo-100 transition-colors"
+                        onClick={() => { setSelectedSlot(slot); setError(''); }}
+                        title="Click to book this slot">
+                        <span className="inline-block rounded-md bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold text-white leading-tight hover:bg-indigo-600">Book</span>
                       </td>
                     );
                   })}

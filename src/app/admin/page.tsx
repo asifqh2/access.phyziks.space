@@ -26,18 +26,20 @@ import {
   Plus, Edit, Trash2, Eye, EyeOff, Search,
   Save, X, FileText, BookOpen, ShoppingBag,
   Key, Layers, ChevronDown, ChevronUp,
-  CheckCircle, Clock, AlertTriangle, Video, TicketPercent,
+  CheckCircle, Clock, AlertTriangle, Video, TicketPercent, Award,
 } from 'lucide-react';
 import { Post } from '@/types';
 import TopicEditor from './TopicEditor';
 import VideoUploadTab from './VideoUploadTab';
 import PromoCodesTab from './PromoCodesTab';
+import ProgressReportsTab from './ProgressReportsTab';
+import CertificatesTab from './CertificatesTab';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Tab = 'content' | 'plans' | 'orders' | 'promos' | 'entitlements' | 'lms' | 'video-upload';
+type Tab = 'content' | 'plans' | 'orders' | 'promos' | 'entitlements' | 'lms' | 'video-upload' | 'progress-reports' | 'certificates';
 
 interface Plan {
   id: string;
@@ -138,7 +140,9 @@ export default function AdminDashboard() {
                 { key: 'promos',        label: 'Promo Codes',   icon: TicketPercent },
                 { key: 'entitlements',  label: 'Entitlements',  icon: Key },
                 { key: 'lms',           label: 'LMS Structure', icon: Layers },
-                { key: 'video-upload',  label: 'Video Upload',  icon: Video },
+                { key: 'video-upload',      label: 'Video Upload',      icon: Video },
+                { key: 'progress-reports',  label: 'Progress Reports',  icon: FileText },
+                { key: 'certificates',      label: 'Certificates',      icon: Award },
               ] as const
             ).map(({ key, label, icon: Icon }) => (
               <button
@@ -165,7 +169,9 @@ export default function AdminDashboard() {
         {activeTab === 'promos'        && <PromoCodesTab />}
         {activeTab === 'entitlements'  && <EntitlementsTab />}
         {activeTab === 'lms'           && <LmsTab />}
-        {activeTab === 'video-upload'  && <VideoUploadTab />}
+        {activeTab === 'video-upload'      && <VideoUploadTab />}
+        {activeTab === 'progress-reports'  && <ProgressReportsTab />}
+        {activeTab === 'certificates'      && <CertificatesTab />}
       </div>
     </div>
   );

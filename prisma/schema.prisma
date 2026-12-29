@@ -495,3 +495,44 @@ model Booking {
 
   @@index([studentUserId, createdAt])
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Weekly Progress Reports
+// Admin manually creates a report for a student each week.
+// Reports auto-expire 6 months after creation.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model WeeklyProgressReport {
+  id            String   @id @default(cuid())
+  clerkUserId   String                        // the student
+  weekLabel     String                        // e.g. "Week 1 – Dec 30, 2026"
+  topicsCount   Int      @default(0)          // topics covered this week
+  testsCount    Int      @default(0)          // tests taken
+  avgScore      Float?                        // average test score %
+  attendance    Int      @default(0)          // live sessions attended
+  notes         String?                       // admin free-text notes
+  entries       Json?                         // flexible extra rows [{label, value}]
+  expiresAt     DateTime                      // createdAt + 6 months
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([clerkUserId])
+  @@index([expiresAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Completion Certificates
+// Admin generates manually — not tied to video or test completion.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Certificate {
+  id            String   @id @default(cuid())
+  clerkUserId   String                        // the student
+  studentName   String                        // name to print on certificate
+  courseTitle   String                        // e.g. "Physics – Class 12"
+  issuedAt      DateTime @default(now())
+  notes         String?                       // optional internal note
+  createdAt     DateTime @default(now())
+
+  @@index([clerkUserId])
+}

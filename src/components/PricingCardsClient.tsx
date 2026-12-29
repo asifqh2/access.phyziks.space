@@ -326,10 +326,6 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                        <span className="text-slate-700">Full HD video lectures</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm mt-2">
-                        <Check className="w-4 h-4 text-amber-500 flex-shrink-0" />
                         <span className="text-slate-700">Chapter notes &amp; worksheets</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
@@ -339,6 +335,14 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-amber-500 flex-shrink-0" />
                         <span className="text-slate-700">Exam-pattern based learning</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm mt-2">
+                        <Check className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                        <span className="font-semibold text-amber-600">Live doubt-solving — once a month</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm mt-2">
+                        <Check className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                        <span className="font-semibold text-amber-600">Monthly test with detailed feedback</span>
                       </div>
                     </>
                   )}
@@ -354,15 +358,36 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                        <span className="text-slate-700">Full HD video lectures</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm mt-2">
-                        <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
                         <span className="text-slate-700">Worksheets &amp; practice questions</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
                         <span className="text-slate-700">Exam-focused problem solving</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm mt-2">
+                        <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <span className="font-semibold text-blue-700">Live doubt-solving — once a week</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm mt-2">
+                        <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <span className="font-semibold text-blue-700">Live interactive canvas — solve problems in front of your teacher</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm mt-2">
+                        <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <span className="font-semibold text-blue-700">Biweekly test with detailed feedback</span>
+                      </div>
+                      {/* Free pen tablet promo */}
+                      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-blue-300 bg-blue-50 px-3 py-2.5">
+                        <span className="text-xl leading-none mt-0.5">🖊️</span>
+                        <div>
+                          <p className="text-xs font-bold text-blue-800 uppercase tracking-wide">Free Gift Included</p>
+                          <p className="text-sm font-semibold text-blue-900 mt-0.5">
+                            XP Pen Tablet{' '}
+                            <span className="text-slate-400 line-through font-normal">AED 79</span>{' '}
+                            <span className="text-green-700 font-bold">FREE</span>
+                          </p>
+                          <p className="text-xs text-blue-700 mt-0.5">Battery-free stylus · 8192 pressure levels</p>
+                        </div>
                       </div>
                     </>
                   )}
@@ -386,23 +411,40 @@ export default function PricingCardsClient({ plans, showClassTabs = false }: Pri
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                        <span className="text-slate-700">Dedicated 1-on-1 live support</span>
+                        <span className="font-semibold text-rose-600">Dedicated 1-on-1 live support</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                        <span className="text-slate-700">Weekly live doubt-solving sessions</span>
+                        <span className="font-semibold text-rose-600">Live doubt-solving — book any available slot, no limit</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                        <span className="text-slate-700">Weekly tests with detailed feedback</span>
+                        <span className="font-semibold text-rose-600">Live interactive canvas — solve problems in front of your teacher</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                        <span className="text-slate-700">Progress reports</span>
+                        <span className="font-semibold text-rose-600">Weekly tests with detailed feedback</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm mt-2">
                         <Check className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                        <span className="text-slate-700">Completion certificate</span>
+                        <span className="font-semibold text-rose-600">Progress reports</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm mt-2">
+                        <Check className="w-4 h-4 text-rose-500 flex-shrink-0" />
+                        <span className="font-semibold text-rose-600">Completion certificate</span>
+                      </div>
+                      {/* Free pen tablet promo */}
+                      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2.5">
+                        <span className="text-xl leading-none mt-0.5">🖊️</span>
+                        <div>
+                          <p className="text-xs font-bold text-rose-800 uppercase tracking-wide">Free Gift Included</p>
+                          <p className="text-sm font-semibold text-rose-900 mt-0.5">
+                            XP Pen Tablet{' '}
+                            <span className="text-slate-400 line-through font-normal">AED 79</span>{' '}
+                            <span className="text-green-700 font-bold">FREE</span>
+                          </p>
+                          <p className="text-xs text-rose-700 mt-0.5">Battery-free stylus · 8192 pressure levels</p>
+                        </div>
                       </div>
                     </>
                   )}

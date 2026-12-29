@@ -418,7 +418,9 @@ export const ModelName = {
   ExamAttempt: 'ExamAttempt',
   VideoToken: 'VideoToken',
   BookingSlot: 'BookingSlot',
-  Booking: 'Booking'
+  Booking: 'Booking',
+  WeeklyProgressReport: 'WeeklyProgressReport',
+  Certificate: 'Certificate'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "lmsClass" | "subject" | "chapter" | "topic" | "subtopic" | "worksheet" | "plan" | "promoCode" | "promoCodePlan" | "completePackageItem" | "order" | "entitlement" | "legacyPaymentEntitlement" | "userProgress" | "user" | "post" | "exam" | "examQuestion" | "examAttempt" | "videoToken" | "bookingSlot" | "booking"
+    modelProps: "lmsClass" | "subject" | "chapter" | "topic" | "subtopic" | "worksheet" | "plan" | "promoCode" | "promoCodePlan" | "completePackageItem" | "order" | "entitlement" | "legacyPaymentEntitlement" | "userProgress" | "user" | "post" | "exam" | "examQuestion" | "examAttempt" | "videoToken" | "bookingSlot" | "booking" | "weeklyProgressReport" | "certificate"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2066,6 +2068,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WeeklyProgressReport: {
+      payload: Prisma.$WeeklyProgressReportPayload<ExtArgs>
+      fields: Prisma.WeeklyProgressReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WeeklyProgressReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WeeklyProgressReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>
+        }
+        findFirst: {
+          args: Prisma.WeeklyProgressReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WeeklyProgressReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>
+        }
+        findMany: {
+          args: Prisma.WeeklyProgressReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>[]
+        }
+        create: {
+          args: Prisma.WeeklyProgressReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>
+        }
+        createMany: {
+          args: Prisma.WeeklyProgressReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WeeklyProgressReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>[]
+        }
+        delete: {
+          args: Prisma.WeeklyProgressReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>
+        }
+        update: {
+          args: Prisma.WeeklyProgressReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.WeeklyProgressReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WeeklyProgressReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WeeklyProgressReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.WeeklyProgressReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyProgressReportPayload>
+        }
+        aggregate: {
+          args: Prisma.WeeklyProgressReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWeeklyProgressReport>
+        }
+        groupBy: {
+          args: Prisma.WeeklyProgressReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyProgressReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WeeklyProgressReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyProgressReportCountAggregateOutputType> | number
+        }
+      }
+    }
+    Certificate: {
+      payload: Prisma.$CertificatePayload<ExtArgs>
+      fields: Prisma.CertificateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CertificateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CertificateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        findFirst: {
+          args: Prisma.CertificateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CertificateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        findMany: {
+          args: Prisma.CertificateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        create: {
+          args: Prisma.CertificateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        createMany: {
+          args: Prisma.CertificateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CertificateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        delete: {
+          args: Prisma.CertificateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        update: {
+          args: Prisma.CertificateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        deleteMany: {
+          args: Prisma.CertificateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CertificateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CertificateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        upsert: {
+          args: Prisma.CertificateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        aggregate: {
+          args: Prisma.CertificateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCertificate>
+        }
+        groupBy: {
+          args: Prisma.CertificateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CertificateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificateCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2445,6 +2595,37 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const WeeklyProgressReportScalarFieldEnum = {
+  id: 'id',
+  clerkUserId: 'clerkUserId',
+  weekLabel: 'weekLabel',
+  topicsCount: 'topicsCount',
+  testsCount: 'testsCount',
+  avgScore: 'avgScore',
+  attendance: 'attendance',
+  notes: 'notes',
+  entries: 'entries',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyProgressReportScalarFieldEnum = (typeof WeeklyProgressReportScalarFieldEnum)[keyof typeof WeeklyProgressReportScalarFieldEnum]
+
+
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  clerkUserId: 'clerkUserId',
+  studentName: 'studentName',
+  courseTitle: 'courseTitle',
+  issuedAt: 'issuedAt',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2848,6 +3029,8 @@ export type GlobalOmitConfig = {
   videoToken?: Prisma.VideoTokenOmit
   bookingSlot?: Prisma.BookingSlotOmit
   booking?: Prisma.BookingOmit
+  weeklyProgressReport?: Prisma.WeeklyProgressReportOmit
+  certificate?: Prisma.CertificateOmit
 }
 
 /* Types for Logging */
