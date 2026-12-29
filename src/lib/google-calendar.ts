@@ -4,7 +4,7 @@
 // Also adds a Google Calendar event for the admin's calendar.
 // Uses a service account with domain-wide delegation OR OAuth2 refresh token.
 
-import { google } from 'googleapis';
+import { google, Auth } from 'googleapis';
 
 function getOAuth2Client() {
   const clientId     = process.env.GOOGLE_OAUTH_CLIENT_ID;
@@ -19,7 +19,7 @@ function getOAuth2Client() {
   return null;
 }
 
-function getServiceAccountAuth() {
+function getServiceAccountAuth(): Auth.JWT | null {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const key   = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n');
   if (!email || !key) return null;
@@ -92,7 +92,7 @@ async function createWithOAuth2(
 }
 
 async function createWithServiceAccount(
-  auth: google.auth.JWT,
+  auth: Auth.JWT,
   params: { title: string; description: string; startIso: string; endIso: string },
 ): Promise<CalendarEvent> {
   // Try Google Meet API v2 (service account support added 2023)
