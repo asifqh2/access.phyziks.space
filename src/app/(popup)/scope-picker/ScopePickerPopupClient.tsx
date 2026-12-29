@@ -1,12 +1,13 @@
 'use client';
 
-// src/app/scope-picker/ScopePickerPopupClient.tsx
+// src/app/(popup)/scope-picker/ScopePickerPopupClient.tsx
 //
 // Client component rendered inside the popup window.
 // Reads scopeType / planName / planId from the URL search params,
 // shows the ScopePicker always-open (isOpen=true), and communicates
 // the user's selection back to the opener via postMessage.
 
+import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ScopePicker, { type ScopeSelection } from '@/components/ScopePicker';
 import type { PlanScopeType } from '@/types/lms';
@@ -24,11 +25,20 @@ export default function ScopePickerPopupClient() {
   const planId      = params.get('planId')      ?? '';
   const maxChapters = Number(params.get('maxChapters') ?? '5');
 
-  // Guard: if params are missing/invalid, close immediately
-  if (!isValidScopeType(scopeType)) {
-    if (typeof window !== 'undefined') window.close();
-    return null;
-  }
+  const valid = isValidScopeType(scopeType);
+
+  // Guard: if params are missing/invalid, notify opener and close via effect
+  // (not during render — render-time window.close() causes hydration mismatch)
+  useEffect(() => {
+    if (!valid) {
+      if (window.opener) {
+        window.opener.postMessage({ type: 'SCOPE_CANCELLED' }, window.location.origin);
+      }
+      window.close();
+    }
+  }, [valid]);
+
+  if (!valid) return null;
 
   function handleConfirm(selection: ScopeSelection) {
     if (window.opener) {
@@ -51,7 +61,6 @@ export default function ScopePickerPopupClient() {
   }
 
   return (
-    // Full-screen container — the ScopePicker modal fills the popup window
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <ScopePicker
         isOpen={true}

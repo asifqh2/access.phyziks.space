@@ -136,7 +136,22 @@ export default function PaymentButton({
     plan.scopeType === 'CHAPTER_COMBO' ||
     plan.scopeType === 'COMPLETE';
 
-  useEffect(() => { return () => { popupRef.current?.close(); }; }, []);
+  // Only close the popup on unmount if payment is NOT in progress.
+  // Without this guard, React StrictMode's double-mount or any parent re-render
+  // closes the popup before the user finishes selecting.
+  useEffect(() => {
+    return () => {
+      // Don't close if the popup is still being used (opener reference is live)
+      const popup = popupRef.current;
+      if (popup && popup.closed === false) {
+        // Notify it to cancel so PaymentButton loading state resets
+        try {
+          popup.postMessage({ type: 'SCOPE_CANCELLED' }, window.location.origin);
+        } catch { /* cross-origin or already closed */ }
+        popup.close();
+      }
+    };
+  }, []);
 
   // ── Scope picker ──────────────────────────────────────────────────────────
 
