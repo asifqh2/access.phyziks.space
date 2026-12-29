@@ -52,7 +52,7 @@ export async function createMeetEvent(params: {
       conferenceData: {
         createRequest: {
           requestId:             `phyziks-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-          conferenceSolutionKey: { type: 'hangoutsMeet' },
+          conferenceSolutionKey: { type: 'eventHangout' },
         },
       },
     },
