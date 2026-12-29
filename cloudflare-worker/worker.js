@@ -72,7 +72,7 @@ async function getB2Auth(keyId, appKey) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const configuredOrigin = env.ALLOWED_ORIGIN ?? 'https://phyziks.space';
     const requestOrigin = request.headers.get('Origin');
     const allowedOrigins = new Set([
@@ -94,7 +94,7 @@ export default {
     }
 
     if (url.pathname === '/api/bookings' || url.pathname.startsWith('/api/bookings/')) {
-      return handleBookingRequest(request, env, url, allowedOrigin, allowedOrigins);
+      return handleBookingRequest(request, env, ctx, url, allowedOrigin, allowedOrigins);
     }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -222,7 +222,7 @@ async function cleanupOldSlots(db) {
   }
 }
 
-async function handleBookingRequest(request, env, url, allowedOrigin, allowedOrigins) {
+async function handleBookingRequest(request, env, ctx, url, allowedOrigin, allowedOrigins) {
   const path = url.pathname.replace(/\/+$/, '');
   const methods = {
     '/api/bookings/slots': ['GET', 'POST'],
@@ -272,6 +272,7 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
             b."id" AS "bookingId",
             b."studentUserId" AS "studentUserId",
             b."question" AS "question",
+            b."meetLink" AS "meetLink",
             b."createdAt" AS "bookingCreatedAt"
           FROM "BookingSlot" AS s
           LEFT JOIN "Booking" AS b ON b."slotId" = s."id"
@@ -289,6 +290,7 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
                   id: row.bookingId,
                   studentUserId: row.studentUserId,
                   question: row.question,
+                  meetLink: row.meetLink ?? null,
                   createdAt: row.bookingCreatedAt,
                 }
               : null,
@@ -400,11 +402,9 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
         const bookingRow = booking.rows[0];
         const slotRow    = slot.rows[0];
 
-        // Fire-and-forget: ask Next.js to create the Google Meet event.
-        // We don't await so the booking response is instant.
-        // The Meet link will appear next time the student refreshes.
+        // Use waitUntil to ensure the fetch completes even after response is sent
         const nextjsOrigin = env.NEXTJS_URL ?? 'https://cbse.phyziks.space';
-        void fetch(`${nextjsOrigin}/api/internal/create-meet`, {
+        const meetFetch = fetch(`${nextjsOrigin}/api/internal/create-meet`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -416,9 +416,16 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
             studentUserId: userId,
             question,
             startIso:     new Date(slotRow.startAt).toISOString(),
-            endIso:       new Date(slotRow.endAt ?? slotRow.startAt).toISOString(),
+            endIso:       new Date(slotRow.endAt).toISOString(),
           }),
+        }).then(r => r.json()).then(d => {
+          console.log('[worker] create-meet result:', JSON.stringify(d));
         }).catch(err => console.error('[worker] create-meet call failed:', err?.message));
+
+        // waitUntil keeps the Worker alive until the Meet link is created
+        if (typeof ctx !== 'undefined' && ctx?.waitUntil) {
+          ctx.waitUntil(meetFetch);
+        }
 
         return bookingJson({ booking: bookingRow }, allowedOrigin, 201);
       } catch (error) {
