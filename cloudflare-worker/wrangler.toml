@@ -12,7 +12,7 @@ custom_domain = true
 [vars]
 B2_ENDPOINT    = "https://s3.eu-central-003.backblazeb2.com"
 B2_BUCKET_NAME = "phyziks-videos"
-ALLOWED_ORIGIN = "https://phyziks.space"
+ALLOWED_ORIGIN = "https://cbse.phyziks.space"
 # B2_APP_KEY_ID and B2_APP_KEY are stored as Wrangler secrets (not plain text here)
 # To update: npx wrangler secret put B2_APP_KEY_ID / npx wrangler secret put B2_APP_KEY
 

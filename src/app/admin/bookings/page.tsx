@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useSession, useUser } from '@clerk/nextjs';
@@ -135,14 +135,14 @@ export default function AdminBookingsPage() {
       <div className="mx-auto max-w-5xl">
         <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-indigo-600">Admin</p>
         <h1 className="text-3xl font-bold text-slate-900">Booking management</h1>
-        <p className="mt-2 text-slate-600">Create dated slots and review the student’s question. Times use India Standard Time.</p>
+        <p className="mt-2 text-slate-600">Create dated slots and review the student’s question. Times use UAE Time (GST, UTC+4).</p>
 
         {error && <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {notice && <p role="status" className="mt-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
 
         <form onSubmit={addSlot} className="mt-6 grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="text-sm font-semibold text-slate-700">
-            Start (IST)
+            Start (UAE time)
             <input
               type="datetime-local"
               required
@@ -152,7 +152,7 @@ export default function AdminBookingsPage() {
             />
           </label>
           <label className="text-sm font-semibold text-slate-700">
-            End (IST)
+            End (UAE time)
             <input
               type="datetime-local"
               required

@@ -73,8 +73,8 @@ export async function bookingRequest<T>(
 }
 
 export function formatBookingTime(value: string) {
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
+  return new Intl.DateTimeFormat('en-AE', {
+    timeZone: 'Asia/Dubai',
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value));
@@ -82,6 +82,7 @@ export function formatBookingTime(value: string) {
 
 export function parseBookingTime(value: string) {
   if (!value) return null;
-  const parsed = new Date(`${value}:00+05:30`);
+  // Input is local UAE time (UTC+4); convert to UTC
+  const parsed = new Date(`${value}:00+04:00`);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }

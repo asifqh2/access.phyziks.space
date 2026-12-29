@@ -212,7 +212,7 @@ export default function BookingClient() {
 
         <p className="mt-6 flex items-start gap-2 text-xs text-slate-500">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          Times are shown in India Standard Time. A slot is claimed atomically, so only one student can book it.
+          Times are shown in UAE Time (GST, UTC+4). A slot is claimed atomically, so only one student can book it.
         </p>
       </div>
     </main>
