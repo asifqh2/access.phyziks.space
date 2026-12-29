@@ -372,7 +372,7 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
       await db.query('BEGIN');
       try {
         const slot = await db.query(`
-          SELECT "id", "startAt", "isBooked"
+          SELECT "id", "startAt", "endAt", "isBooked"
           FROM "BookingSlot"
           WHERE "id" = $1
           FOR UPDATE
