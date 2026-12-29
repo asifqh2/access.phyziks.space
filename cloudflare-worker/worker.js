@@ -191,6 +191,37 @@ class BookingApiError extends Error {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Cleanup — delete slots (and their bookings) older than start of today (UAE).
+// Runs as a fire-and-forget on every booking API request so no cron is needed.
+// Booking rows must be deleted first because of the Restrict foreign key.
+// "Current week + next 3 weeks" = keep anything from start of today onwards.
+// ─────────────────────────────────────────────────────────────────────────────
+async function cleanupOldSlots(db) {
+  try {
+    // Start of today in UAE (UTC+4): subtract 4 h from midnight UTC of today,
+    // then floor to the start of that UAE day.
+    // Simpler: any slot whose endAt is before NOW() - 0 is in the past.
+    // We delete anything where endAt < start of today UAE = DATE_TRUNC('day', NOW() AT TIME ZONE 'Asia/Dubai') AT TIME ZONE 'Asia/Dubai'
+    const cutoff = `DATE_TRUNC('day', NOW() AT TIME ZONE 'Asia/Dubai') AT TIME ZONE 'Asia/Dubai'`;
+
+    // Delete child Booking rows first (Restrict FK)
+    await db.query(`
+      DELETE FROM "Booking"
+      WHERE "slotId" IN (
+        SELECT "id" FROM "BookingSlot" WHERE "startAt" < ${cutoff}
+      )
+    `);
+    // Then delete the orphaned slots
+    await db.query(`
+      DELETE FROM "BookingSlot" WHERE "startAt" < ${cutoff}
+    `);
+  } catch (err) {
+    // Non-fatal — log but don't fail the main request
+    console.error('[worker] cleanup error:', err?.message ?? err);
+  }
+}
+
 async function handleBookingRequest(request, env, url, allowedOrigin, allowedOrigins) {
   const path = url.pathname.replace(/\/+$/, '');
   const methods = {
@@ -419,6 +450,8 @@ async function withBookingDatabase(env, allowedOrigin, action) {
   const db = new Client({ connectionString: env.HYPERDRIVE.connectionString });
   try {
     await db.connect();
+    // Fire-and-forget cleanup — delete past slots before every booking operation
+    void cleanupOldSlots(db);
     return await action(db);
   } catch (error) {
     if (error instanceof BookingApiError) {
