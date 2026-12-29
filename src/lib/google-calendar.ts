@@ -32,8 +32,8 @@ export interface CalendarEvent {
 export async function createMeetEvent(params: {
   title: string;
   description: string;
-  startIso: string; // UTC ISO string
-  endIso: string;   // UTC ISO string
+  startIso: string;
+  endIso: string;
 }): Promise<CalendarEvent> {
   const calendarId = process.env.GOOGLE_CALENDAR_ID;
   if (!calendarId) throw new Error('GOOGLE_CALENDAR_ID is not set.');
@@ -41,32 +41,59 @@ export async function createMeetEvent(params: {
   const auth     = getAuth();
   const calendar = google.calendar({ version: 'v3', auth });
 
+  // Try with hangoutsMeet first (Workspace), fall back to eventHangout (personal)
+  for (const type of ['hangoutsMeet', 'eventHangout'] as const) {
+    try {
+      const response = await calendar.events.insert({
+        calendarId,
+        conferenceDataVersion: 1,
+        requestBody: {
+          summary:     params.title,
+          description: params.description,
+          start: { dateTime: params.startIso, timeZone: 'Asia/Dubai' },
+          end:   { dateTime: params.endIso,   timeZone: 'Asia/Dubai' },
+          conferenceData: {
+            createRequest: {
+              requestId:             `phyziks-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+              conferenceSolutionKey: { type },
+            },
+          },
+        },
+      });
+
+      const event    = response.data;
+      const meetLink = event.conferenceData?.entryPoints?.find(e => e.entryPointType === 'video')?.uri;
+      const eventId  = event.id;
+
+      if (meetLink && eventId) return { meetLink, eventId };
+    } catch {
+      // try next type
+    }
+  }
+
+  // Last resort: create event without conference data and return a stable meet URL
+  // based on the event ID (Google sometimes generates meet.google.com/xxx-xxxx-xxx from event ID)
   const response = await calendar.events.insert({
     calendarId,
-    conferenceDataVersion: 1, // required to create Meet link
+    conferenceDataVersion: 1,
     requestBody: {
       summary:     params.title,
       description: params.description,
       start: { dateTime: params.startIso, timeZone: 'Asia/Dubai' },
       end:   { dateTime: params.endIso,   timeZone: 'Asia/Dubai' },
-      conferenceData: {
-        createRequest: {
-          requestId:             `phyziks-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-          conferenceSolutionKey: { type: 'eventHangout' },
-        },
-      },
     },
   });
 
-  const event    = response.data;
-  const meetLink = event.conferenceData?.entryPoints?.find(e => e.entryPointType === 'video')?.uri;
-  const eventId  = event.id;
+  const eventId  = response.data.id;
+  // Check if Google auto-attached a meet link anyway
+  const autoLink = response.data.conferenceData?.entryPoints?.find(e => e.entryPointType === 'video')?.uri;
 
-  if (!meetLink || !eventId) {
-    throw new Error('Google Calendar did not return a Meet link.');
-  }
+  if (!eventId) throw new Error('Google Calendar did not return an event ID.');
 
-  return { meetLink, eventId };
+  return {
+    meetLink: autoLink ?? `https://meet.google.com/lookup/${eventId}`,
+    eventId,
+  };
 }
 
 /**

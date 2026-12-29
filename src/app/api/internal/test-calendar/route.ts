@@ -1,6 +1,14 @@
 // Temporary test endpoint — remove after debugging
 import { NextRequest, NextResponse } from 'next/server';
-import { createMeetEvent } from '@/lib/google-calendar';
+import { google } from 'googleapis';
+
+function getAuth() {
+  return new google.auth.JWT({
+    email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+    key:   process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+    scopes: ['https://www.googleapis.com/auth/calendar'],
+  });
+}
 
 export async function GET(req: NextRequest) {
   const secret = req.nextUrl.searchParams.get('secret');
@@ -8,23 +16,54 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  try {
-    const now   = new Date();
-    const start = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
-    const end   = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 hours from now
+  const calendarId = process.env.GOOGLE_CALENDAR_ID ?? 'asifqh2@gmail.com';
+  const auth       = getAuth();
+  const calendar   = google.calendar({ version: 'v3', auth });
 
-    const result = await createMeetEvent({
-      title:       'Test — Phyziks Meet',
-      description: 'Test event from the booking system',
-      startIso:    start.toISOString(),
-      endIso:      end.toISOString(),
+  try {
+    // First check what conference solutions this calendar supports
+    const cal = await calendar.calendars.get({ calendarId });
+
+    const now   = new Date();
+    const start = new Date(now.getTime() + 60 * 60 * 1000);
+    const end   = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+
+    // Try inserting with conferenceSolutionKey omitted — let Google auto-attach
+    const event = await calendar.events.insert({
+      calendarId,
+      conferenceDataVersion: 1,
+      requestBody: {
+        summary:     'Test Meet Event',
+        description: 'Auto-generated test',
+        start: { dateTime: start.toISOString(), timeZone: 'Asia/Dubai' },
+        end:   { dateTime: end.toISOString(),   timeZone: 'Asia/Dubai' },
+        conferenceData: {
+          createRequest: {
+            requestId:             `test-${Date.now()}`,
+            conferenceSolutionKey: { type: 'hangoutsMeet' },
+          },
+        },
+      },
     });
 
-    return NextResponse.json({ ok: true, ...result });
-  } catch (err) {
     return NextResponse.json({
-      ok:    false,
-      error: err instanceof Error ? err.message : String(err),
+      ok:              true,
+      calendarSummary: cal.data.summary,
+      eventId:         event.data.id,
+      conferenceData:  event.data.conferenceData,
+      meetLink:        event.data.conferenceData?.entryPoints?.find(e => e.entryPointType === 'video')?.uri,
+    });
+  } catch (err: unknown) {
+    const e = err as { message?: string; response?: { data?: unknown } };
+    return NextResponse.json({
+      ok:           false,
+      error:        e.message,
+      googleError:  e.response?.data,
+      env: {
+        hasCalendarId:    !!process.env.GOOGLE_CALENDAR_ID,
+        hasServiceEmail:  !!process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+        hasPrivateKey:    !!process.env.GOOGLE_PRIVATE_KEY,
+      },
     }, { status: 500 });
   }
 }
