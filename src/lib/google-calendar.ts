@@ -76,8 +76,8 @@ async function createWithOAuth2(
       end:   { dateTime: params.endIso,   timeZone: 'Asia/Dubai' },
       conferenceData: {
         createRequest: {
-          requestId:             `phyziks-${Date.now()}`,
-          conferenceSolutionKey: { type: 'hangoutsMeet' },
+          requestId: `phyziks-${Date.now()}`,
+          // No conferenceSolutionKey — let Google pick the right type for the account
         },
       },
     },

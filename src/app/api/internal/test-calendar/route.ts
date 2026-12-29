@@ -22,9 +22,17 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ ok: true, ...result });
   } catch (err: unknown) {
-    const e = err as { message?: string; response?: { data?: unknown } };
+    const e = err as { message?: string; response?: { data?: unknown }; cause?: unknown };
     return NextResponse.json({
-      ok: false, error: e.message, googleError: e.response?.data,
+      ok: false,
+      error: e.message,
+      googleError: e.response?.data,
+      env: {
+        hasOAuthClientId:     !!process.env.GOOGLE_OAUTH_CLIENT_ID,
+        hasOAuthClientSecret: !!process.env.GOOGLE_OAUTH_CLIENT_SECRET,
+        hasOAuthRefreshToken: !!process.env.GOOGLE_OAUTH_REFRESH_TOKEN,
+        hasCalendarId:        !!process.env.GOOGLE_CALENDAR_ID,
+      },
     }, { status: 500 });
   }
 }
