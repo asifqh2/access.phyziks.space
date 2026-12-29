@@ -473,3 +473,25 @@ model VideoToken {
   @@index([chapterId])
   @@index([expiresAt])
 }
+
+model BookingSlot {
+  id        String    @id @default(dbgenerated("gen_random_uuid()::text"))
+  startAt   DateTime  @db.Timestamptz(3)
+  endAt     DateTime  @db.Timestamptz(3)
+  isBooked  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  booking   Booking?
+
+  @@index([startAt])
+}
+
+model Booking {
+  id            String      @id @default(dbgenerated("gen_random_uuid()::text"))
+  slotId        String      @unique
+  studentUserId String
+  question      String      @db.VarChar(1200)
+  createdAt     DateTime    @default(now())
+  slot          BookingSlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+
+  @@index([studentUserId, createdAt])
+}

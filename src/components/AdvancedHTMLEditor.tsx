@@ -960,6 +960,8 @@ export default function AdvancedHTMLEditor({ value, onChange }: AdvancedHTMLEdit
   };
 
   // Called when the HTML↔WYSIWYG toggle is clicked.
+  // WYSIWYG edits update htmlCode in onUpdate, so keep it untouched on a
+  // view-only return to HTML instead of serializing unsupported markup away.
   const handleViewToggle = () => {
     if (showHTML) {
       // Switching HTML → WYSIWYG: apply enhancements and load into TipTap.
@@ -967,10 +969,6 @@ export default function AdvancedHTMLEditor({ value, onChange }: AdvancedHTMLEdit
       setHtmlCode(enhanced);
       editor?.commands.setContent(enhanced, { emitUpdate: false }); // don't re-trigger onChange
       onChange(enhanced);
-    } else {
-      // Switching WYSIWYG → HTML: pull the current TipTap HTML into the textarea.
-      const current = editor?.getHTML() ?? htmlCode;
-      setHtmlCode(current);
     }
     setShowHTML((v) => !v);
   };

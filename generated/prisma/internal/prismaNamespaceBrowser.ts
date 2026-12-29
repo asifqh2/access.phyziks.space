@@ -70,7 +70,9 @@ export const ModelName = {
   Exam: 'Exam',
   ExamQuestion: 'ExamQuestion',
   ExamAttempt: 'ExamAttempt',
-  VideoToken: 'VideoToken'
+  VideoToken: 'VideoToken',
+  BookingSlot: 'BookingSlot',
+  Booking: 'Booking'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -407,6 +409,28 @@ export const VideoTokenScalarFieldEnum = {
 } as const
 
 export type VideoTokenScalarFieldEnum = (typeof VideoTokenScalarFieldEnum)[keyof typeof VideoTokenScalarFieldEnum]
+
+
+export const BookingSlotScalarFieldEnum = {
+  id: 'id',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  isBooked: 'isBooked',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingSlotScalarFieldEnum = (typeof BookingSlotScalarFieldEnum)[keyof typeof BookingSlotScalarFieldEnum]
+
+
+export const BookingScalarFieldEnum = {
+  id: 'id',
+  slotId: 'slotId',
+  studentUserId: 'studentUserId',
+  question: 'question',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
 
 
 export const SortOrder = {

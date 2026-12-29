@@ -6,6 +6,8 @@
  *   Student browser  →  cdn.phyziks.space/videos/*  →  this Worker
  *   Worker validates ?token=<jwt>  →  fetches from Backblaze B2 (private bucket)
  *   →  streams HLS master playlist, sub-playlists, and .ts segments back
+ *   Signed-in browser → cdn.phyziks.space/api/bookings/* → Clerk-verified API
+ *   → existing PostgreSQL database through Cloudflare Hyperdrive
  *
  * ABR structure expected in B2:
  *   videos/<chapterId>/master.m3u8
@@ -23,6 +25,8 @@
  *   ALLOWED_ORIGIN — https://phyziks.space
  * ==
  */
+import { verifyToken as verifyClerkToken } from '@clerk/backend';
+import { Client } from 'pg';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // B2 auth token cache — shared across requests within the same Worker instance.
@@ -69,18 +73,33 @@ async function getB2Auth(keyId, appKey) {
 
 export default {
   async fetch(request, env) {
-    const allowedOrigin = env.ALLOWED_ORIGIN ?? 'https://phyziks.space';
+    const configuredOrigin = env.ALLOWED_ORIGIN ?? 'https://phyziks.space';
+    const requestOrigin = request.headers.get('Origin');
+    const allowedOrigins = new Set([
+      configuredOrigin,
+      'https://phyziks.space',
+      'https://www.phyziks.space',
+      'https://cbse.phyziks.space',
+      'http://localhost:3000',
+    ]);
+    const allowedOrigin = requestOrigin && allowedOrigins.has(requestOrigin)
+      ? requestOrigin
+      : configuredOrigin;
+
+    const url = new URL(request.url);
 
     // ── CORS pre-flight ──────────────────────────────────────────────────────
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin) });
     }
 
+    if (url.pathname === '/api/bookings' || url.pathname.startsWith('/api/bookings/')) {
+      return handleBookingRequest(request, env, url, allowedOrigin, allowedOrigins);
+    }
+
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return errorResponse(405, 'Method Not Allowed', allowedOrigin);
     }
-
-    const url = new URL(request.url);
 
     // ── 1. Extract token ─────────────────────────────────────────────────────
     const token = url.searchParams.get('token');
@@ -164,6 +183,275 @@ export default {
     return new Response(b2Response.body, { status: 200, headers: respHeaders });
   },
 };
+
+class BookingApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function handleBookingRequest(request, env, url, allowedOrigin, allowedOrigins) {
+  const path = url.pathname.replace(/\/+$/, '');
+  const methods = {
+    '/api/bookings/slots': ['GET', 'POST'],
+    '/api/bookings/book': ['POST'],
+    '/api/bookings/admin': ['GET'],
+  };
+  const methodAllowed = methods[path]?.includes(request.method) ||
+    (request.method === 'DELETE' && /^\/api\/bookings\/slots\/[^/]+$/.test(path));
+  if (!methodAllowed) return bookingError(404, 'Booking endpoint not found.', allowedOrigin);
+
+  if (!env.CLERK_SECRET_KEY) {
+    return bookingError(503, 'Booking authentication is not configured in Cloudflare.', allowedOrigin);
+  }
+
+  const authorization = request.headers.get('Authorization') ?? '';
+  const bearer = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!bearer) return bookingError(401, 'Sign in is required.', allowedOrigin);
+
+  let claims;
+  try {
+    claims = await verifyClerkToken(bearer[1], {
+      secretKey: env.CLERK_SECRET_KEY,
+      authorizedParties: [...allowedOrigins],
+    });
+  } catch {
+    return bookingError(401, 'Your sign-in token is invalid or expired.', allowedOrigin);
+  }
+
+  const userId = claims.sub;
+  if (typeof userId !== 'string' || userId.length === 0) {
+    return bookingError(401, 'Your sign-in token is invalid.', allowedOrigin);
+  }
+
+  const adminIds = (env.ADMIN_CLERK_USER_IDS ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const isAdmin = adminIds.includes(userId);
+
+  if (path === '/api/bookings/admin') {
+    if (!isAdmin) return bookingError(403, 'Booking administrator access is required.', allowedOrigin);
+    if (request.method === 'GET') {
+      return withBookingDatabase(env, allowedOrigin, async (db) => {
+        const result = await db.query(`
+          SELECT
+            s."id", s."startAt", s."endAt", s."isBooked", s."createdAt",
+            b."id" AS "bookingId",
+            b."studentUserId" AS "studentUserId",
+            b."question" AS "question",
+            b."createdAt" AS "bookingCreatedAt"
+          FROM "BookingSlot" AS s
+          LEFT JOIN "Booking" AS b ON b."slotId" = s."id"
+          ORDER BY s."startAt" ASC
+        `);
+
+        return bookingJson({
+          slots: result.rows.map((row) => ({
+            id: row.id,
+            startAt: row.startAt,
+            endAt: row.endAt,
+            isBooked: row.isBooked,
+            booking: row.bookingId
+              ? {
+                  id: row.bookingId,
+                  studentUserId: row.studentUserId,
+                  question: row.question,
+                  createdAt: row.bookingCreatedAt,
+                }
+              : null,
+          })),
+        }, allowedOrigin);
+      });
+    }
+  }
+
+  if (path === '/api/bookings/slots' && request.method === 'GET') {
+    return withBookingDatabase(env, allowedOrigin, async (db) => {
+      const slots = await db.query(`
+        SELECT "id", "startAt", "endAt", "isBooked"
+        FROM "BookingSlot"
+        WHERE "startAt" >= NOW()
+        ORDER BY "startAt" ASC
+      `);
+      const bookings = await db.query(`
+        SELECT "slotId", "question", "createdAt"
+        FROM "Booking"
+        WHERE "studentUserId" = $1
+        ORDER BY "createdAt" DESC
+      `, [userId]);
+
+      return bookingJson({ slots: slots.rows, bookings: bookings.rows }, allowedOrigin);
+    });
+  }
+
+  if (path === '/api/bookings/slots' && request.method === 'POST') {
+    if (!isAdmin) return bookingError(403, 'Booking administrator access is required.', allowedOrigin);
+    const body = await readBookingBody(request, allowedOrigin);
+    if (body instanceof Response) return body;
+
+    if (typeof body.startAt !== 'string' || typeof body.endAt !== 'string') {
+      return bookingError(400, 'Start and end times are required.', allowedOrigin);
+    }
+    const startAt = new Date(body.startAt);
+    const endAt = new Date(body.endAt);
+    if (
+      Number.isNaN(startAt.getTime()) ||
+      Number.isNaN(endAt.getTime()) ||
+      startAt <= new Date() ||
+      endAt <= startAt
+    ) {
+      return bookingError(400, 'Enter a future start time and a later end time.', allowedOrigin);
+    }
+
+    return withBookingDatabase(env, allowedOrigin, async (db) => {
+      try {
+        const result = await db.query(`
+          INSERT INTO "BookingSlot" ("startAt", "endAt")
+          VALUES ($1, $2)
+          RETURNING "id", "startAt", "endAt", "isBooked"
+        `, [startAt, endAt]);
+        return bookingJson({ slot: result.rows[0] }, allowedOrigin, 201);
+      } catch (error) {
+        if (error?.code === '23P01') {
+          throw new BookingApiError(409, 'This time overlaps an existing slot.');
+        }
+        throw error;
+      }
+    });
+  }
+
+  if (path === '/api/bookings/book' && request.method === 'POST') {
+    const body = await readBookingBody(request, allowedOrigin);
+    if (body instanceof Response) return body;
+    if (typeof body.slotId !== 'string' || body.slotId.length > 100) {
+      return bookingError(400, 'A valid slot is required.', allowedOrigin);
+    }
+    if (typeof body.question !== 'string') {
+      return bookingError(400, 'Add a question before booking.', allowedOrigin);
+    }
+    const question = body.question.trim();
+    const questionLength = [...question].length;
+    if (questionLength < 3 || questionLength > 1200) {
+      return bookingError(400, 'Your question must be between 3 and 1200 characters.', allowedOrigin);
+    }
+
+    return withBookingDatabase(env, allowedOrigin, async (db) => {
+      await db.query('BEGIN');
+      try {
+        const slot = await db.query(`
+          SELECT "id", "startAt", "isBooked"
+          FROM "BookingSlot"
+          WHERE "id" = $1
+          FOR UPDATE
+        `, [body.slotId]);
+
+        if (slot.rowCount === 0) {
+          throw new BookingApiError(404, 'That slot no longer exists.');
+        }
+        if (slot.rows[0].isBooked || new Date(slot.rows[0].startAt) <= new Date()) {
+          throw new BookingApiError(409, 'That slot is already booked or has passed.');
+        }
+
+        const booking = await db.query(`
+          INSERT INTO "Booking" ("slotId", "studentUserId", "question")
+          VALUES ($1, $2, $3)
+          RETURNING "id", "slotId", "question", "createdAt"
+        `, [body.slotId, userId, question]);
+        await db.query(`
+          UPDATE "BookingSlot"
+          SET "isBooked" = true
+          WHERE "id" = $1
+        `, [body.slotId]);
+        await db.query('COMMIT');
+
+        return bookingJson({ booking: booking.rows[0] }, allowedOrigin, 201);
+      } catch (error) {
+        try {
+          await db.query('ROLLBACK');
+        } catch (rollbackError) {
+          console.error('[worker] Booking transaction rollback failed:', rollbackError?.message ?? 'unknown error');
+        }
+        throw error;
+      }
+    });
+  }
+
+  const slotId = path.slice('/api/bookings/slots/'.length);
+  if (request.method === 'DELETE' && slotId) {
+    if (!isAdmin) return bookingError(403, 'Booking administrator access is required.', allowedOrigin);
+    return withBookingDatabase(env, allowedOrigin, async (db) => {
+      const result = await db.query(`
+        DELETE FROM "BookingSlot"
+        WHERE "id" = $1 AND "isBooked" = false
+        RETURNING "id"
+      `, [slotId]);
+      if (result.rowCount === 0) {
+        const existing = await db.query('SELECT "id" FROM "BookingSlot" WHERE "id" = $1', [slotId]);
+        if (existing.rowCount === 0) throw new BookingApiError(404, 'Slot not found.');
+        throw new BookingApiError(409, 'Booked slots cannot be removed.');
+      }
+      return bookingJson({ ok: true }, allowedOrigin);
+    });
+  }
+
+  return bookingError(404, 'Booking endpoint not found.', allowedOrigin);
+}
+
+async function readBookingBody(request, allowedOrigin) {
+  try {
+    const body = await request.json();
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      return bookingError(400, 'Invalid request body.', allowedOrigin);
+    }
+    return body;
+  } catch {
+    return bookingError(400, 'Invalid request body.', allowedOrigin);
+  }
+}
+
+async function withBookingDatabase(env, allowedOrigin, action) {
+  if (!env.HYPERDRIVE?.connectionString) {
+    return bookingError(503, 'Booking database is not connected in Cloudflare.', allowedOrigin);
+  }
+
+  const db = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+  try {
+    await db.connect();
+    return await action(db);
+  } catch (error) {
+    if (error instanceof BookingApiError) {
+      return bookingError(error.status, error.message, allowedOrigin);
+    }
+    console.error('[worker] Booking database request failed:', error?.code ?? error?.message ?? 'unknown error');
+    return bookingError(500, 'Booking request failed. Please try again.', allowedOrigin);
+  } finally {
+    await db.end();
+  }
+}
+
+function bookingJson(data, allowedOrigin, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'private, no-store',
+      ...corsHeaders(allowedOrigin),
+    },
+  });
+}
+
+function bookingError(status, message, allowedOrigin) {
+  return new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'private, no-store',
+      ...corsHeaders(allowedOrigin),
+    },
+  });
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AWS Signature V4 — required for Backblaze B2 S3-compatible API
@@ -314,8 +602,8 @@ function base64urlToBytes(b64url) {
 function corsHeaders(allowedOrigin) {
   return {
     'Access-Control-Allow-Origin':  allowedOrigin,
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Access-Control-Allow-Headers': 'Range, Content-Type',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Range, Content-Type',
     'Access-Control-Max-Age':       '86400',
   };
 }

@@ -164,12 +164,9 @@ export default function MathRenderer({ content, className = '' }: MathRendererPr
     if (renderedForRef.current === content) return;
     renderedForRef.current = content;
 
-    // 1. Strip full-document wrappers (html/head/body) from pasted HTML
-    const bodyContent = extractBodyContent(content);
-
-    // 2. Pull embedded <style> blocks out and inject into <head>
-    //    (innerHTML silently drops <style> tags otherwise)
-    const { css: embeddedCSS, html: contentWithoutStyles } = extractStyles(bodyContent);
+    // Extract styles before removing <head>, since user CSS may live there.
+    const { css: embeddedCSS, html: htmlWithoutStyles } = extractStyles(content);
+    const contentWithoutStyles = extractBodyContent(htmlWithoutStyles);
     if (embeddedCSS.trim()) {
       if (!styleElRef.current) {
         const el = document.createElement('style');

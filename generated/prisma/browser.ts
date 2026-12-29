@@ -117,3 +117,13 @@ export type ExamAttempt = Prisma.ExamAttemptModel
  * 
  */
 export type VideoToken = Prisma.VideoTokenModel
+/**
+ * Model BookingSlot
+ *
+ */
+export type BookingSlot = Prisma.BookingSlotModel
+/**
+ * Model Booking
+ *
+ */
+export type Booking = Prisma.BookingModel

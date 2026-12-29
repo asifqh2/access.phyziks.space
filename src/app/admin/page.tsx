@@ -122,14 +122,10 @@ export default function AdminDashboard() {
                 Access is controlled via <code className="bg-indigo-900 px-1 rounded">ADMIN_CLERK_USER_IDS</code>
               </p>
             </div>
-            <div className="flex gap-3">
-              <Link href="/create-post" className="flex items-center gap-2 px-4 py-2 bg-white text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors font-semibold shadow-md text-sm">
-                <Plus className="w-4 h-4" /> New Post
-              </Link>
-              <Link href="/create-quiz" className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold shadow-md text-sm">
-                <Plus className="w-4 h-4" /> New Quiz
-              </Link>
-            </div>
+            {/* New post and new quiz actions are temporarily disabled:
+                <Link href="/create-post" ...>New Post</Link>
+                <Link href="/create-quiz" ...>New Quiz</Link>
+            */}
           </div>
 
           {/* Tab bar */}

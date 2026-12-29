@@ -25,6 +25,7 @@ import { useState } from 'react';
 const NAV_LINKS = [
   { label: 'Courses',     href: '/courses' },
   { label: 'My Learning', href: '/dashboard' },
+  { label: 'Book a session', href: '/booking' },
 ];
 
 interface HeaderClientProps {
@@ -54,6 +55,16 @@ export default function HeaderClient({ isAdmin }: HeaderClientProps) {
               {link.label}
             </Link>
           ))}
+
+          {/* Booking management — admin only */}
+          {isAdmin && (
+            <Link
+              href="/admin/bookings"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+            >
+              Bookings
+            </Link>
+          )}
 
           {/* Instructor Studio — admin only */}
           {isAdmin && (
@@ -117,6 +128,17 @@ export default function HeaderClient({ isAdmin }: HeaderClientProps) {
               {link.label}
             </Link>
           ))}
+
+          {/* Booking management — admin only */}
+          {isAdmin && (
+            <Link
+              href="/admin/bookings"
+              onClick={() => setOpen(false)}
+              className="block rounded-lg px-3 py-3 font-semibold text-indigo-700 hover:bg-indigo-50"
+            >
+              Booking management
+            </Link>
+          )}
 
           {/* Instructor Studio — admin only */}
           {isAdmin && (

@@ -1198,6 +1198,7 @@ export default function ChapterPlayer({ chapter, activeItem }: ChapterPlayerProp
 
         {(activeItem === null || activeItem?.kind === 'chapter') && chapter.description && (
           <DescriptionBlock
+            key={`desc-chapter-${chapter.id}`}
             contentId={`desc-chapter-${chapter.id}`}
             title={chapter.name}
             description={chapter.description}
@@ -1209,6 +1210,7 @@ export default function ChapterPlayer({ chapter, activeItem }: ChapterPlayerProp
           const topic = chapter.topics.find(t => t.id === activeItem.id);
           return topic?.description ? (
             <DescriptionBlock
+              key={`desc-topic-${topic.id}`}
               contentId={`desc-topic-${topic.id}`}
               title={topic.title}
               description={topic.description}
@@ -1222,6 +1224,7 @@ export default function ChapterPlayer({ chapter, activeItem }: ChapterPlayerProp
             const sub = t.subtopics.find(s => s.id === activeItem.id);
             if (sub?.description) return (
               <DescriptionBlock
+                key={`desc-subtopic-${sub.id}`}
                 contentId={`desc-subtopic-${sub.id}`}
                 title={sub.title}
                 description={sub.description}
@@ -1254,6 +1257,22 @@ interface DescriptionBlockProps {
 
 function DescriptionBlock({ contentId, title, description, worksheets }: DescriptionBlockProps) {
   const [open, setOpen] = useState(false);
+  const pendingPdfPreparationRef = useRef<(() => void) | null>(null);
+
+  const prepareContentForPdf = useCallback(() => {
+    if (open) return Promise.resolve();
+
+    return new Promise<void>((resolve) => {
+      pendingPdfPreparationRef.current = resolve;
+      setOpen(true);
+    });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !pendingPdfPreparationRef.current) return;
+    pendingPdfPreparationRef.current();
+    pendingPdfPreparationRef.current = null;
+  }, [open]);
 
   return (
     <div className="mt-3 rounded-xl border border-slate-200 overflow-hidden">
@@ -1272,7 +1291,11 @@ function DescriptionBlock({ contentId, title, description, worksheets }: Descrip
             Notes
           </span>
         </button>
-        <DescriptionPdfButton contentId={contentId} title={title} />
+        <DescriptionPdfButton
+          contentId={contentId}
+          title={title}
+          onBeforeDownload={prepareContentForPdf}
+        />
       </div>
 
       <div
@@ -1280,9 +1303,11 @@ function DescriptionBlock({ contentId, title, description, worksheets }: Descrip
           ${open ? 'max-h-[none] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'}`}
       >
         <div className="px-3 sm:px-4 py-4 overflow-x-auto">
-          <div id={contentId}>
-            <ContentRenderer content={description} />
-          </div>
+            {open && (
+              <div id={contentId}>
+                <ContentRenderer content={description} />
+              </div>
+            )}
         </div>
       </div>
 

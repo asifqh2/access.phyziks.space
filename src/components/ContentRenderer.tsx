@@ -289,12 +289,9 @@ export default function ContentRenderer({ content, className = '' }: ContentRend
     if (renderedForRef.current === content) return;
     renderedForRef.current = content;
 
-    // 1. Strip full-document wrapper (html/head/body tags)
-    const bodyContent = extractBodyContent(content);
-
-    // 2. Pull out any embedded <style> blocks and inject them into the DOM
-    //    (browsers silently discard <style> injected via innerHTML)
-    const { css: embeddedCSS, html: contentWithoutStyles } = extractStyles(bodyContent);
+    // Extract styles before removing <head>, since user CSS may live there.
+    const { css: embeddedCSS, html: htmlWithoutStyles } = extractStyles(content);
+    const contentWithoutStyles = extractBodyContent(htmlWithoutStyles);
 
     if (embeddedCSS.trim()) {
       // Reuse or create a dedicated <style> element scoped to this renderer

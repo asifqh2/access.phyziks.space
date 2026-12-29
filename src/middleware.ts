@@ -12,6 +12,7 @@ import { NextResponse } from 'next/server';
 
 const isProtectedRoute = createRouteMatcher([
   '/dashboard(.*)',
+  '/booking(.*)',
   '/favorites(.*)',
   '/study-groups(.*)',
   '/studio(.*)',

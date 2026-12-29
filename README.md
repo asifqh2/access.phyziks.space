@@ -75,6 +75,43 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
+## Student bookings
+
+Booking data stays in the existing Prisma PostgreSQL database. The browser calls the existing Cloudflare Worker; the Worker verifies the Clerk session, connects through Cloudflare Hyperdrive, and locks each slot in a PostgreSQL transaction. Booked slots stay visible but unavailable to other students. Times use India Standard Time. No booking database reads or writes go through a Vercel API route.
+
+To configure the Worker for bookings:
+
+1. Apply the Prisma migration to the existing database with `npm run db:migrate`.
+2. Create a Cloudflare Hyperdrive configuration pointing at the existing `DATABASE_URL` using the Cloudflare dashboard's **Workers & Pages → Hyperdrive → Create configuration** flow. Keep the connection string in Cloudflare's Hyperdrive settings; do not put it in `wrangler.toml`. Alternatively, from a PowerShell session where `DATABASE_URL` is securely set:
+
+   ```powershell
+   npx wrangler hyperdrive create phyziks-bookings --connection-string "$env:DATABASE_URL"
+   ```
+
+   Use the connection string already configured for Prisma; do not commit or paste it into source files. Copy the Hyperdrive ID returned by Cloudflare.
+3. Add the Hyperdrive binding and ID returned by Wrangler to `cloudflare-worker/wrangler.toml`:
+
+   ```toml
+   [[hyperdrive]]
+   binding = "HYPERDRIVE"
+   id = "your-hyperdrive-id"
+   ```
+
+4. From `cloudflare-worker`, configure Worker secrets (Wrangler prompts for each value):
+
+   ```powershell
+   npx wrangler secret put CLERK_SECRET_KEY
+   npx wrangler secret put ADMIN_CLERK_USER_IDS
+   ```
+
+   Use the existing Clerk secret and the comma-separated admin IDs already used by the site.
+5. Deploy the Worker with `npx wrangler deploy`. The app uses the existing `NEXT_PUBLIC_CDN_URL` to reach it.
+6. Sign in as an authorized administrator and visit `/admin/bookings` to add dated slots. Students sign in at `/booking` and submit a question with their selected slot.
+
+The Worker and its Hyperdrive binding must be deployed before booking requests can succeed. The site pages and Clerk middleware remain on Vercel; only booking database operations and slot locking are offloaded to Cloudflare.
+
+---
+
 ## Video Hosting Architecture
 
 Videos are served through a secure pipeline that prevents direct access to B2:
@@ -358,3 +395,47 @@ Add to `vercel.json` to expire entitlements nightly:
 ```
 
 Set `CRON_SECRET` in Vercel environment variables and pass it as `Authorization: Bearer <secret>` in the cron service.
+
+I need to change this
+The error is from the **old deployed Cloudflare Worker**: I checked its live CORS response, and it doesn’t allow the `Authorization` header the booking page sends. The local Worker code has the fix, but it needs the database binding and secrets configured before deployment.
+
+Do these steps in order. **Don’t paste database or secret values into chat.**
+
+1. **Check Prisma’s pending migrations** from the repository root in PowerShell. This loads `DATABASE_URL` from `.env.local` without printing it:
+   ```powershell
+   $line = Get-Content .env.local | Where-Object { $_ -match '^\s*DATABASE_URL\s*=' } | Select-Object -First 1
+   $env:DATABASE_URL = ($line -replace '^\s*DATABASE_URL\s*=', '').Trim().Trim('"').Trim("'")
+   npx prisma migrate status
+   ```
+   Review the result before applying anything: `npm run db:migrate` applies **all** pending migrations, not just bookings.
+
+2. **Apply the migration** if the pending changes are expected. It creates the booking tables in your existing Prisma Postgres database:
+   ```powershell
+   npm run db:migrate
+   ```
+   The SQL is in the `booking migration`.
+
+3. **Create a Hyperdrive configuration** in Cloudflare for that same database connection string. This connects the Worker to Prisma Postgres; it does not create another database. Copy the Hyperdrive ID.
+
+4. **Add the binding** to `wrangler.toml`:
+   ```toml
+   [[hyperdrive]]
+   binding = "HYPERDRIVE"
+   id = "YOUR_HYPERDRIVE_ID"
+   ```
+
+5. **Configure Worker secrets** from the `cloudflare-worker` directory:
+   ```powershell
+   npx wrangler secret put CLERK_SECRET_KEY
+   npx wrangler secret put ADMIN_CLERK_USER_IDS
+   ```
+   Enter the values at Wrangler’s prompts. Use the existing Clerk secret and the admin ID list used by your site.
+
+6. **Important before redeploying:** the Worker config currently contains B2 credentials in plain text. Rotate those credentials in Backblaze, add the replacements with `wrangler secret put B2_APP_KEY_ID` and `wrangler secret put B2_APP_KEY`, and remove their plain-text entries from `wrangler.toml`. Keep the existing `TOKEN_SECRET` configured in Cloudflare.
+
+7. Deploy from `cloudflare-worker`:
+   ```powershell
+   npx wrangler login
+   npx wrangler deploy
+   ```
+   If testing the production site, make sure the updated Next.js app is deployed too and that Vercel has `NEXT_PUBLIC_CDN_URL` set. Then reload `/booking`; an authorized admin can create slots at `/admin/bookings`.

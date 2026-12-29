@@ -20,24 +20,32 @@ interface DescriptionPdfButtonProps {
   title: string;
   /** The ref container id — we look for the nearest [data-description-content] sibling */
   contentId: string;
+  /** Prepare lazily rendered content before reading it for the PDF. */
+  onBeforeDownload?: () => Promise<void>;
 }
 
 // KaTeX CSS served from the public CDN so the print window can render math correctly.
 const KATEX_CDN = 'https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css';
 
-export default function DescriptionPdfButton({ title, contentId }: DescriptionPdfButtonProps) {
+export default function DescriptionPdfButton({
+  title,
+  contentId,
+  onBeforeDownload,
+}: DescriptionPdfButtonProps) {
   const [loading, setLoading] = useState(false);
 
   const handleDownload = async () => {
-    const container = document.getElementById(contentId);
-    if (!container) {
-      console.warn('[DescriptionPdfButton] content container not found:', contentId);
-      return;
-    }
-
     setLoading(true);
 
     try {
+      await onBeforeDownload?.();
+
+      const container = document.getElementById(contentId);
+      if (!container) {
+        console.warn('[DescriptionPdfButton] content container not found:', contentId);
+        return;
+      }
+
       // Clone the rendered HTML so we don't mutate the live DOM
       const clone = container.cloneNode(true) as HTMLElement;
 

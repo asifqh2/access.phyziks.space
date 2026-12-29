@@ -242,6 +242,9 @@ export async function POST(request: Request) {
           mkdirSync(localOutDir, { recursive: true });
           send('log', `Created output directory.`);
         }
+        for (let variant = 0; variant < 4; variant++) {
+          mkdirSync(join(localOutDir, `stream_${variant}`), { recursive: true });
+        }
 
         send('log', `\n🎬 Step 1/3 — Encoding to HLS (4 quality levels)...`);
 
@@ -249,51 +252,20 @@ export async function POST(request: Request) {
           const ffmpegArgs = [
             '-y',
             '-i', videoPath,
-
-            // ── Video: 3 quality levels (1080p / 480p / 270p) ──────────────
-            // Dropped 720p — 1080p + 480p covers 95% of devices for lecture content.
-            // Added 270p as the lowest rung for very slow connections.
-            // preset medium: ~20% smaller files vs fast, encoding takes ~30% longer
-            // but this runs on your local machine so quality wins over speed.
-            // CRF raised slightly — lecture/screen content compresses much better
-            // than action video; higher CRF = smaller files with same perceived quality.
-            '-filter_complex',
-            '[0:v]split=3[v1][v2][v3];' +
-            '[v1]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[v1out];' +
-            '[v2]scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2[v2out];' +
-            '[v3]scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2[v3out]',
-
-            // 1080p — 2500k target (lecture content rarely benefits above this)
-            '-map', '[v1out]', '-map', '0:a',
-            '-c:v:0', 'libx264', '-crf', '23', '-preset', 'medium',
-            '-b:v:0', '2500k', '-maxrate:v:0', '2750k', '-bufsize:v:0', '5000k',
-            '-c:a:0', 'aac', '-b:a:0', '128k', '-ac:0', '2',
-
-            // 480p — 800k target
-            '-map', '[v2out]', '-map', '0:a',
-            '-c:v:1', 'libx264', '-crf', '26', '-preset', 'medium',
-            '-b:v:1', '800k',  '-maxrate:v:1', '900k',  '-bufsize:v:1', '1600k',
-            '-c:a:1', 'aac', '-b:a:1', '96k',  '-ac:1', '2',
-
-            // 270p — 300k target (mobile / slow connections)
-            '-map', '[v3out]', '-map', '0:a',
-            '-c:v:2', 'libx264', '-crf', '28', '-preset', 'medium',
-            '-b:v:2', '300k',  '-maxrate:v:2', '350k',  '-bufsize:v:2', '600k',
-            '-c:a:2', 'aac', '-b:a:2', '64k',  '-ac:2', '2',
-
-            // ── HLS packaging ──────────────────────────────────────────────
-            '-f', 'hls',
-            '-hls_time', '4',                       // 4s segments = faster seeking
-
+            '-filter_complex_threads', '1',
             '-filter_complex',
             '[0:v]split=4[v1][v2][v3][v4];[v1]scale=1920:1080[v1out];[v2]scale=1280:720[v2out];[v3]scale=854:480[v3out];[v4]scale=640:360[v4out]',
-            '-map', '[v1out]', '-map', '0:a', '-c:v:0', 'libx264', '-crf', '20', '-preset', 'fast',
+            '-map', '[v1out]', '-map', '0:a:0', '-c:v:0', 'libx264', '-crf', '20', '-preset', 'veryfast',
+            '-threads:v:0', '2',
             '-b:v:0', '5000k', '-maxrate:v:0', '5350k', '-bufsize:v:0', '7500k', '-c:a:0', 'aac', '-b:a:0', '192k',
-            '-map', '[v2out]', '-map', '0:a', '-c:v:1', 'libx264', '-crf', '22', '-preset', 'fast',
+            '-map', '[v2out]', '-map', '0:a:0', '-c:v:1', 'libx264', '-crf', '22', '-preset', 'veryfast',
+            '-threads:v:1', '2',
             '-b:v:1', '2800k', '-maxrate:v:1', '2996k', '-bufsize:v:1', '4200k', '-c:a:1', 'aac', '-b:a:1', '128k',
-            '-map', '[v3out]', '-map', '0:a', '-c:v:2', 'libx264', '-crf', '24', '-preset', 'fast',
+            '-map', '[v3out]', '-map', '0:a:0', '-c:v:2', 'libx264', '-crf', '24', '-preset', 'veryfast',
+            '-threads:v:2', '2',
             '-b:v:2', '1400k', '-maxrate:v:2', '1498k', '-bufsize:v:2', '2100k', '-c:a:2', 'aac', '-b:a:2', '128k',
-            '-map', '[v4out]', '-map', '0:a', '-c:v:3', 'libx264', '-crf', '26', '-preset', 'fast',
+            '-map', '[v4out]', '-map', '0:a:0', '-c:v:3', 'libx264', '-crf', '26', '-preset', 'veryfast',
+            '-threads:v:3', '2',
             '-b:v:3', '700k',  '-maxrate:v:3', '749k',  '-bufsize:v:3', '1050k', '-c:a:3', 'aac', '-b:a:3', '96k',
             '-f', 'hls',
             '-hls_time', '6',
@@ -304,10 +276,7 @@ export async function POST(request: Request) {
             '-hls_segment_filename', 'stream_%v/seg%03d.ts',
             '-master_pl_name', 'master.m3u8',
 
-            '-var_stream_map', 'v:0,a:0 v:1,a:1 v:2,a:2',
-
             '-var_stream_map', 'v:0,a:0 v:1,a:1 v:2,a:2 v:3,a:3',
- 
             'stream_%v/index.m3u8',
           ];
 
