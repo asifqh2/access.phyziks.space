@@ -238,9 +238,15 @@ export default function BookingClient() {
 
                     // Mine (I booked it)
                     if (isMine) {
+                      const myBooking = myBookings.find(b => b.slotId === slot.id);
                       return (
                         <td key={date} className="border-b border-r border-slate-100 bg-green-100 py-2 px-1 text-center" title="Your booking">
                           <span className="inline-block rounded-md bg-green-600 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">Yours</span>
+                          {myBooking?.meetLink && (
+                            <a href={myBooking.meetLink} target="_blank" rel="noopener noreferrer"
+                              className="mt-0.5 block text-[9px] text-green-700 underline truncate max-w-[80px] mx-auto"
+                              title="Join Google Meet">Meet</a>
+                          )}
                         </td>
                       );
                     }
@@ -322,6 +328,14 @@ export default function BookingClient() {
                   <div key={b.slotId} className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
                     {slot && <p className="font-semibold text-green-800">{formatFullTime(slot.startAt, slot.endAt)}</p>}
                     <p className="mt-1 text-slate-600">Your question: {b.question}</p>
+                    {b.meetLink ? (
+                      <a href={b.meetLink} target="_blank" rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
+                        🎥 Join Google Meet
+                      </a>
+                    ) : (
+                      <p className="mt-2 text-xs text-slate-400">Meet link being generated… refresh in a moment.</p>
+                    )}
                   </div>
                 );
               })}

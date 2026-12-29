@@ -44,6 +44,7 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/courses"         className="hover:text-indigo-400 transition-colors">All Courses</Link></li>
               <li><Link href="/dashboard"        className="hover:text-indigo-400 transition-colors">My Learning</Link></li>
+              <li><Link href="/my-progress"      className="hover:text-indigo-400 transition-colors">My Progress</Link></li>
               <li><Link href="/pricing"          className="hover:text-amber-400 transition-colors font-medium text-amber-500/80">Pricing Plans</Link></li>
               <li><Link href="/mind-maps"        className="hover:text-indigo-400 transition-colors flex items-center gap-1.5"><Brain className="w-3.5 h-3.5 text-slate-500" />Mind Maps</Link></li>
             </ul>

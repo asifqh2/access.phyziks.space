@@ -490,6 +490,8 @@ model Booking {
   slotId        String      @unique
   studentUserId String
   question      String      @db.VarChar(1200)
+  meetLink      String?                       // Google Meet URL, set on booking
+  calEventId    String?                       // Google Calendar event ID for cleanup
   createdAt     DateTime    @default(now())
   slot          BookingSlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
 

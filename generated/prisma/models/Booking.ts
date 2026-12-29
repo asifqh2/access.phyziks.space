@@ -29,6 +29,8 @@ export type BookingMinAggregateOutputType = {
   slotId: string | null
   studentUserId: string | null
   question: string | null
+  meetLink: string | null
+  calEventId: string | null
   createdAt: Date | null
 }
 
@@ -37,6 +39,8 @@ export type BookingMaxAggregateOutputType = {
   slotId: string | null
   studentUserId: string | null
   question: string | null
+  meetLink: string | null
+  calEventId: string | null
   createdAt: Date | null
 }
 
@@ -45,6 +49,8 @@ export type BookingCountAggregateOutputType = {
   slotId: number
   studentUserId: number
   question: number
+  meetLink: number
+  calEventId: number
   createdAt: number
   _all: number
 }
@@ -55,6 +61,8 @@ export type BookingMinAggregateInputType = {
   slotId?: true
   studentUserId?: true
   question?: true
+  meetLink?: true
+  calEventId?: true
   createdAt?: true
 }
 
@@ -63,6 +71,8 @@ export type BookingMaxAggregateInputType = {
   slotId?: true
   studentUserId?: true
   question?: true
+  meetLink?: true
+  calEventId?: true
   createdAt?: true
 }
 
@@ -71,6 +81,8 @@ export type BookingCountAggregateInputType = {
   slotId?: true
   studentUserId?: true
   question?: true
+  meetLink?: true
+  calEventId?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +164,8 @@ export type BookingGroupByOutputType = {
   slotId: string
   studentUserId: string
   question: string
+  meetLink: string | null
+  calEventId: string | null
   createdAt: Date
   _count: BookingCountAggregateOutputType | null
   _min: BookingMinAggregateOutputType | null
@@ -181,6 +195,8 @@ export type BookingWhereInput = {
   slotId?: Prisma.StringFilter<"Booking"> | string
   studentUserId?: Prisma.StringFilter<"Booking"> | string
   question?: Prisma.StringFilter<"Booking"> | string
+  meetLink?: Prisma.StringNullableFilter<"Booking"> | string | null
+  calEventId?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   slot?: Prisma.XOR<Prisma.BookingSlotScalarRelationFilter, Prisma.BookingSlotWhereInput>
 }
@@ -190,6 +206,8 @@ export type BookingOrderByWithRelationInput = {
   slotId?: Prisma.SortOrder
   studentUserId?: Prisma.SortOrder
   question?: Prisma.SortOrder
+  meetLink?: Prisma.SortOrderInput | Prisma.SortOrder
+  calEventId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   slot?: Prisma.BookingSlotOrderByWithRelationInput
 }
@@ -202,6 +220,8 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   studentUserId?: Prisma.StringFilter<"Booking"> | string
   question?: Prisma.StringFilter<"Booking"> | string
+  meetLink?: Prisma.StringNullableFilter<"Booking"> | string | null
+  calEventId?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   slot?: Prisma.XOR<Prisma.BookingSlotScalarRelationFilter, Prisma.BookingSlotWhereInput>
 }, "id" | "slotId">
@@ -211,6 +231,8 @@ export type BookingOrderByWithAggregationInput = {
   slotId?: Prisma.SortOrder
   studentUserId?: Prisma.SortOrder
   question?: Prisma.SortOrder
+  meetLink?: Prisma.SortOrderInput | Prisma.SortOrder
+  calEventId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
   _max?: Prisma.BookingMaxOrderByAggregateInput
@@ -225,6 +247,8 @@ export type BookingScalarWhereWithAggregatesInput = {
   slotId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   studentUserId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   question?: Prisma.StringWithAggregatesFilter<"Booking"> | string
+  meetLink?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  calEventId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
 }
 
@@ -232,6 +256,8 @@ export type BookingCreateInput = {
   id?: string
   studentUserId: string
   question: string
+  meetLink?: string | null
+  calEventId?: string | null
   createdAt?: Date | string
   slot: Prisma.BookingSlotCreateNestedOneWithoutBookingInput
 }
@@ -241,6 +267,8 @@ export type BookingUncheckedCreateInput = {
   slotId: string
   studentUserId: string
   question: string
+  meetLink?: string | null
+  calEventId?: string | null
   createdAt?: Date | string
 }
 
@@ -248,6 +276,8 @@ export type BookingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentUserId?: Prisma.StringFieldUpdateOperationsInput | string
   question?: Prisma.StringFieldUpdateOperationsInput | string
+  meetLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   slot?: Prisma.BookingSlotUpdateOneRequiredWithoutBookingNestedInput
 }
@@ -257,6 +287,8 @@ export type BookingUncheckedUpdateInput = {
   slotId?: Prisma.StringFieldUpdateOperationsInput | string
   studentUserId?: Prisma.StringFieldUpdateOperationsInput | string
   question?: Prisma.StringFieldUpdateOperationsInput | string
+  meetLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -265,6 +297,8 @@ export type BookingCreateManyInput = {
   slotId: string
   studentUserId: string
   question: string
+  meetLink?: string | null
+  calEventId?: string | null
   createdAt?: Date | string
 }
 
@@ -272,6 +306,8 @@ export type BookingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentUserId?: Prisma.StringFieldUpdateOperationsInput | string
   question?: Prisma.StringFieldUpdateOperationsInput | string
+  meetLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -280,6 +316,8 @@ export type BookingUncheckedUpdateManyInput = {
   slotId?: Prisma.StringFieldUpdateOperationsInput | string
   studentUserId?: Prisma.StringFieldUpdateOperationsInput | string
   question?: Prisma.StringFieldUpdateOperationsInput | string
+  meetLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -293,6 +331,8 @@ export type BookingCountOrderByAggregateInput = {
   slotId?: Prisma.SortOrder
   studentUserId?: Prisma.SortOrder
   question?: Prisma.SortOrder
+  meetLink?: Prisma.SortOrder
+  calEventId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -301,6 +341,8 @@ export type BookingMaxOrderByAggregateInput = {
   slotId?: Prisma.SortOrder
   studentUserId?: Prisma.SortOrder
   question?: Prisma.SortOrder
+  meetLink?: Prisma.SortOrder
+  calEventId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -309,6 +351,8 @@ export type BookingMinOrderByAggregateInput = {
   slotId?: Prisma.SortOrder
   studentUserId?: Prisma.SortOrder
   question?: Prisma.SortOrder
+  meetLink?: Prisma.SortOrder
+  calEventId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -348,6 +392,8 @@ export type BookingCreateWithoutSlotInput = {
   id?: string
   studentUserId: string
   question: string
+  meetLink?: string | null
+  calEventId?: string | null
   createdAt?: Date | string
 }
 
@@ -355,6 +401,8 @@ export type BookingUncheckedCreateWithoutSlotInput = {
   id?: string
   studentUserId: string
   question: string
+  meetLink?: string | null
+  calEventId?: string | null
   createdAt?: Date | string
 }
 
@@ -378,6 +426,8 @@ export type BookingUpdateWithoutSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentUserId?: Prisma.StringFieldUpdateOperationsInput | string
   question?: Prisma.StringFieldUpdateOperationsInput | string
+  meetLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -385,6 +435,8 @@ export type BookingUncheckedUpdateWithoutSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentUserId?: Prisma.StringFieldUpdateOperationsInput | string
   question?: Prisma.StringFieldUpdateOperationsInput | string
+  meetLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -395,6 +447,8 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   slotId?: boolean
   studentUserId?: boolean
   question?: boolean
+  meetLink?: boolean
+  calEventId?: boolean
   createdAt?: boolean
   slot?: boolean | Prisma.BookingSlotDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
@@ -404,6 +458,8 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   slotId?: boolean
   studentUserId?: boolean
   question?: boolean
+  meetLink?: boolean
+  calEventId?: boolean
   createdAt?: boolean
   slot?: boolean | Prisma.BookingSlotDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
@@ -413,6 +469,8 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   slotId?: boolean
   studentUserId?: boolean
   question?: boolean
+  meetLink?: boolean
+  calEventId?: boolean
   createdAt?: boolean
   slot?: boolean | Prisma.BookingSlotDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
@@ -422,10 +480,12 @@ export type BookingSelectScalar = {
   slotId?: boolean
   studentUserId?: boolean
   question?: boolean
+  meetLink?: boolean
+  calEventId?: boolean
   createdAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slotId" | "studentUserId" | "question" | "createdAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slotId" | "studentUserId" | "question" | "meetLink" | "calEventId" | "createdAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   slot?: boolean | Prisma.BookingSlotDefaultArgs<ExtArgs>
 }
@@ -446,6 +506,8 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     slotId: string
     studentUserId: string
     question: string
+    meetLink: string | null
+    calEventId: string | null
     createdAt: Date
   }, ExtArgs["result"]["booking"]>
   composites: {}
@@ -875,6 +937,8 @@ export interface BookingFieldRefs {
   readonly slotId: Prisma.FieldRef<"Booking", 'String'>
   readonly studentUserId: Prisma.FieldRef<"Booking", 'String'>
   readonly question: Prisma.FieldRef<"Booking", 'String'>
+  readonly meetLink: Prisma.FieldRef<"Booking", 'String'>
+  readonly calEventId: Prisma.FieldRef<"Booking", 'String'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
 }
     

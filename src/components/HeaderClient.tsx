@@ -23,9 +23,10 @@ import { Menu, X, Upload, LogIn } from 'lucide-react';
 import { useState } from 'react';
 
 const NAV_LINKS = [
-  { label: 'Courses',     href: '/courses' },
-  { label: 'My Learning', href: '/dashboard' },
+  { label: 'Courses',        href: '/courses' },
+  { label: 'My Learning',    href: '/dashboard' },
   { label: 'Book a session', href: '/booking' },
+  { label: 'My Progress',    href: '/my-progress', signedInOnly: true },
 ];
 
 interface HeaderClientProps {
@@ -47,13 +48,24 @@ export default function HeaderClient({ isAdmin }: HeaderClientProps) {
         {/* Desktop nav */}
         <nav className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
-            >
-              {link.label}
-            </Link>
+            link.signedInOnly ? (
+              <SignedIn key={link.href}>
+                <Link
+                  href={link.href}
+                  className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+                >
+                  {link.label}
+                </Link>
+              </SignedIn>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+              >
+                {link.label}
+              </Link>
+            )
           ))}
 
           {/* Booking management — admin only */}
@@ -119,14 +131,26 @@ export default function HeaderClient({ isAdmin }: HeaderClientProps) {
       {open && (
         <nav className="border-t border-slate-100 bg-white px-4 py-3 md:hidden">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
-            >
-              {link.label}
-            </Link>
+            link.signedInOnly ? (
+              <SignedIn key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
+                >
+                  {link.label}
+                </Link>
+              </SignedIn>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
+              >
+                {link.label}
+              </Link>
+            )
           ))}
 
           {/* Booking management — admin only */}

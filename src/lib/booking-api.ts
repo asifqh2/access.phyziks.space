@@ -9,6 +9,7 @@ export type StudentBooking = {
   slotId: string;
   question: string;
   createdAt: string;
+  meetLink: string | null;
 };
 
 export type AdminBookingSlot = BookingSlot & {

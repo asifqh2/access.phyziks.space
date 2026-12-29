@@ -307,7 +307,7 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
         ORDER BY "startAt" ASC
       `);
       const bookings = await db.query(`
-        SELECT "slotId", "question", "createdAt"
+        SELECT "slotId", "question", "createdAt", "meetLink"
         FROM "Booking"
         WHERE "studentUserId" = $1
         ORDER BY "createdAt" DESC
@@ -397,7 +397,30 @@ async function handleBookingRequest(request, env, url, allowedOrigin, allowedOri
         `, [body.slotId]);
         await db.query('COMMIT');
 
-        return bookingJson({ booking: booking.rows[0] }, allowedOrigin, 201);
+        const bookingRow = booking.rows[0];
+        const slotRow    = slot.rows[0];
+
+        // Fire-and-forget: ask Next.js to create the Google Meet event.
+        // We don't await so the booking response is instant.
+        // The Meet link will appear next time the student refreshes.
+        const nextjsOrigin = env.NEXTJS_URL ?? 'https://cbse.phyziks.space';
+        void fetch(`${nextjsOrigin}/api/internal/create-meet`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-internal-secret': env.INTERNAL_API_SECRET ?? '',
+          },
+          body: JSON.stringify({
+            bookingId:    bookingRow.id,
+            slotId:       body.slotId,
+            studentUserId: userId,
+            question,
+            startIso:     new Date(slotRow.startAt).toISOString(),
+            endIso:       new Date(slotRow.endAt ?? slotRow.startAt).toISOString(),
+          }),
+        }).catch(err => console.error('[worker] create-meet call failed:', err?.message));
+
+        return bookingJson({ booking: bookingRow }, allowedOrigin, 201);
       } catch (error) {
         try {
           await db.query('ROLLBACK');

@@ -2591,6 +2591,8 @@ export const BookingScalarFieldEnum = {
   slotId: 'slotId',
   studentUserId: 'studentUserId',
   question: 'question',
+  meetLink: 'meetLink',
+  calEventId: 'calEventId',
   createdAt: 'createdAt'
 } as const
 
