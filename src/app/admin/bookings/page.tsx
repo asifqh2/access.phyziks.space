@@ -390,31 +390,43 @@ export default function AdminBookingsPage() {
             <h2 className="mb-3 text-lg font-bold text-slate-900">
               Booked sessions <span className="text-base font-normal text-slate-500">({bookedSlots.length})</span>
             </h2>
-            <div className="space-y-3">
-              {bookedSlots
-                .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
-                .map(slot => (
-                  <article key={slot.id} className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-                    <p className="font-semibold text-slate-900">
-                      {new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(slot.startAt))}
-                      {' – '}
-                      {new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(slot.endAt))}
-                    </p>
-                    {slot.booking && (
-                      <div className="mt-2 rounded-lg border border-amber-200 bg-white p-3 text-sm">
-                        <p className="font-semibold text-slate-800">Student question:</p>
-                        <p className="mt-1 whitespace-pre-wrap text-slate-700">{slot.booking.question}</p>
-                        {slot.booking.meetLink && (
-                          <a href={slot.booking.meetLink} target="_blank" rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">
-                            🎥 Join Google Meet
-                          </a>
-                        )}
-                        <p className="mt-2 text-xs text-slate-400">ID: {slot.booking.studentUserId}</p>
-                      </div>
-                    )}
-                  </article>
-                ))}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+              <table className="min-w-full text-sm">
+                <thead className="bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
+                  <tr>
+                    <th className="px-3 py-2 text-left">Time (UAE)</th>
+                    <th className="px-3 py-2 text-left">Student question</th>
+                    <th className="px-3 py-2 text-center">Meet</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {bookedSlots
+                    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
+                    .map(slot => (
+                      <tr key={slot.id} className="hover:bg-amber-50">
+                        <td className="px-3 py-2 whitespace-nowrap font-medium text-slate-800">
+                          {new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(slot.startAt))}
+                          <span className="text-slate-400"> – </span>
+                          {new Intl.DateTimeFormat('en-AE', { timeZone: UAE_TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(slot.endAt))}
+                        </td>
+                        <td className="px-3 py-2 text-slate-700 max-w-xs">
+                          {slot.booking?.question ?? '—'}
+                          {slot.booking?.studentUserId && (
+                            <span className="ml-2 text-xs text-slate-400 font-mono">{slot.booking.studentUserId.slice(0, 16)}…</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          {slot.booking?.meetLink ? (
+                            <a href={slot.booking.meetLink} target="_blank" rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700">
+                              🎥 Join
+                            </a>
+                          ) : <span className="text-xs text-slate-400">—</span>}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}

@@ -232,7 +232,7 @@ export default function BookingClient() {
                     // No slot created by admin → blank, non-interactive
                     if (!slot) {
                       return (
-                        <td key={date} className="border-b border-r border-slate-100 bg-white py-2 px-1" />
+                        <td key={date} className="border-b border-r border-slate-100 bg-white py-1 px-1" />
                       );
                     }
 
@@ -320,25 +320,40 @@ export default function BookingClient() {
         {/* My bookings */}
         {myBookings.length > 0 && (
           <section className="mt-8">
-            <h2 className="mb-3 text-lg font-bold text-slate-900">Your bookings</h2>
-            <div className="space-y-2">
-              {myBookings.map(b => {
-                const slot = slots.find(s => s.id === b.slotId);
-                return (
-                  <div key={b.slotId} className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
-                    {slot && <p className="font-semibold text-green-800">{formatFullTime(slot.startAt, slot.endAt)}</p>}
-                    <p className="mt-1 text-slate-600">Your question: {b.question}</p>
-                    {b.meetLink ? (
-                      <a href={b.meetLink} target="_blank" rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
-                        🎥 Join Google Meet
-                      </a>
-                    ) : (
-                      <p className="mt-2 text-xs text-slate-400">Meet link being generated… refresh in a moment.</p>
-                    )}
-                  </div>
-                );
-              })}
+            <h2 className="mb-2 text-base font-bold text-slate-900">Your bookings</h2>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+              <table className="min-w-full text-sm">
+                <thead className="bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
+                  <tr>
+                    <th className="px-3 py-2 text-left">Time (UAE)</th>
+                    <th className="px-3 py-2 text-left">Your question</th>
+                    <th className="px-3 py-2 text-center">Meet link</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {myBookings.map(b => {
+                    const slot = slots.find(s => s.id === b.slotId);
+                    return (
+                      <tr key={b.slotId} className="hover:bg-green-50">
+                        <td className="px-3 py-2 whitespace-nowrap font-medium text-slate-800">
+                          {slot ? formatFullTime(slot.startAt, slot.endAt) : '—'}
+                        </td>
+                        <td className="px-3 py-2 text-slate-600 max-w-xs truncate">{b.question}</td>
+                        <td className="px-3 py-2 text-center">
+                          {b.meetLink ? (
+                            <a href={b.meetLink} target="_blank" rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700">
+                              🎥 Join Meet
+                            </a>
+                          ) : (
+                            <span className="text-xs text-slate-400 italic">Generating…</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
