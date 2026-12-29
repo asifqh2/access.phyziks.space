@@ -17,6 +17,7 @@ export type AdminBookingSlot = BookingSlot & {
     id: string;
     studentUserId: string;
     question: string;
+    meetLink: string | null;
     createdAt: string;
   } | null;
 };

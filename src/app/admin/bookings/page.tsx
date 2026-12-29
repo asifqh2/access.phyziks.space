@@ -404,6 +404,12 @@ export default function AdminBookingsPage() {
                       <div className="mt-2 rounded-lg border border-amber-200 bg-white p-3 text-sm">
                         <p className="font-semibold text-slate-800">Student question:</p>
                         <p className="mt-1 whitespace-pre-wrap text-slate-700">{slot.booking.question}</p>
+                        {slot.booking.meetLink && (
+                          <a href={slot.booking.meetLink} target="_blank" rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">
+                            🎥 Join Google Meet
+                          </a>
+                        )}
                         <p className="mt-2 text-xs text-slate-400">ID: {slot.booking.studentUserId}</p>
                       </div>
                     )}
