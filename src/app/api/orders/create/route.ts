@@ -14,7 +14,7 @@
 //
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getRazorpayClient } from '@/lib/razorpay';
+import { getRazorpayClient, getRazorpayKeyId } from '@/lib/razorpay';
 import { requireUser } from '@/lib/auth-helpers';
 import { createEntitlementsForOrder } from '@/lib/entitlement';
 import { resolvePromoForPlan } from '@/lib/promos';
@@ -25,6 +25,15 @@ import { randomUUID } from 'node:crypto';
 class PromoRedemptionError extends Error {}
 
 export async function POST(request: Request) {
+  try {
+    return await handleCreateOrder(request);
+  } catch (err) {
+    console.error('[orders/create] Unhandled error:', err);
+    return NextResponse.json({ error: 'An unexpected error occurred. Please try again.' }, { status: 500 });
+  }
+}
+
+async function handleCreateOrder(request: Request) {
   // ── 1. Authenticate ────────────────────────────────────────────────────────
   const { userId, error: authError } = await requireUser();
   if (authError) return authError;
@@ -289,7 +298,7 @@ export async function POST(request: Request) {
       razorpayOrderId: rzpOrder.id,
       amount:          rzpOrder.amount,
       currency:        rzpOrder.currency,
-      keyId:           process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? process.env.RAZORPAY_KEY_ID ?? '',
+      keyId:           getRazorpayKeyId(),
       discountPaise,
       promoCode:       normalizedPromoCode,
     });
