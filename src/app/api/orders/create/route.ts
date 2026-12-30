@@ -28,8 +28,9 @@ export async function POST(request: Request) {
   try {
     return await handleCreateOrder(request);
   } catch (err) {
-    console.error('[orders/create] Unhandled error:', err);
-    return NextResponse.json({ error: 'An unexpected error occurred. Please try again.' }, { status: 500 });
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[orders/create] Unhandled error:', msg);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
 
