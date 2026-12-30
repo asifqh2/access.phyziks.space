@@ -192,7 +192,30 @@ async function handleCreateOrder(request: Request) {
 
   const receipt = `rcpt_${Date.now()}_${userId.slice(-6)}`;
 
+  const orderData = {
+    clerkUserId:      authenticatedUserId,
+    planId:           activePlan.id,
+    classId:          resolvedClassId,
+    subjectId:        resolvedSubjectId,
+    chapterId:        resolvedChapterId,
+    metadata:         orderMetadata,
+    amountPaise:      payablePaise,
+    discountPaise,
+    promoCodeId:      promoId,
+    promoCode:        normalizedPromoCode,
+    currency:         activePlan.currency || 'INR',
+    webhookProcessed: false,
+  };
+
   async function persistOrder(gatewayOrderId: string, status: 'PENDING' | 'SUCCESS') {
+    // No promo — skip transaction entirely, just create the order directly
+    if (!promoId) {
+      return prisma.order.create({
+        data: { ...orderData, status, webhookProcessed: status === 'SUCCESS', gatewayOrderId },
+      });
+    }
+
+    // With promo — use transaction to atomically reserve the promo + create order
     return prisma.$transaction(async (tx) => {
       if (promoId) {
         const currentPromo = await tx.promoCode.findUnique({
@@ -220,23 +243,11 @@ async function handleCreateOrder(request: Request) {
       }
 
       return tx.order.create({
-        data: {
-          clerkUserId:    authenticatedUserId,
-          planId:         activePlan.id,
-          classId:        resolvedClassId,
-          subjectId:      resolvedSubjectId,
-          chapterId:      resolvedChapterId,
-          metadata:       orderMetadata,
-          amountPaise:    payablePaise,
-          discountPaise,
-          promoCodeId:    promoId,
-          promoCode:      normalizedPromoCode,
-          currency:       activePlan.currency || 'INR',
-          status,
-          webhookProcessed: status === 'SUCCESS',
-          gatewayOrderId,
-        },
+        data: { ...orderData, status, webhookProcessed: status === 'SUCCESS', gatewayOrderId },
       });
+    }, {
+      maxWait: 10000,
+      timeout:  20000,
     });
   }
 
