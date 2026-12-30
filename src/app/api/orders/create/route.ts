@@ -208,60 +208,60 @@ async function handleCreateOrder(request: Request) {
   };
 
   async function persistOrder(gatewayOrderId: string, status: 'PENDING' | 'SUCCESS') {
-    // No promo — skip transaction entirely, just create the order directly
-    if (!promoId) {
-      return prisma.order.create({
-        data: { ...orderData, status, webhookProcessed: status === 'SUCCESS', gatewayOrderId },
+    // With promo — atomically reserve the promo slot using optimistic concurrency
+    // (no interactive transaction — avoids P2028 timeout on serverless cold starts)
+    if (promoId) {
+      const currentPromo = await prisma.promoCode.findUnique({
+        where: { id: promoId },
+        include: { promoPlans: { where: { planId: activePlan.id }, select: { planId: true } } },
       });
-    }
-
-    // With promo — use transaction to atomically reserve the promo + create order
-    return prisma.$transaction(async (tx) => {
-      if (promoId) {
-        const currentPromo = await tx.promoCode.findUnique({
-          where: { id: promoId },
-          include: { promoPlans: { where: { planId: activePlan.id }, select: { planId: true } } },
-        });
-        if (!currentPromo || !currentPromo.isActive ||
-          (currentPromo.expiresAt && currentPromo.expiresAt <= new Date()) ||
-          (currentPromo.maxRedemptions !== null && currentPromo.redemptionCount >= currentPromo.maxRedemptions) ||
-          currentPromo.promoPlans.length === 0) {
-          throw new PromoRedemptionError('This promo code is no longer available.');
-        }
-
-        const reserved = await tx.promoCode.updateMany({
-          where: {
-            id: promoId,
-            isActive: true,
-            redemptionCount: currentPromo.redemptionCount,
-          },
-          data: { redemptionCount: { increment: 1 } },
-        });
-        if (reserved.count !== 1) {
-          throw new PromoRedemptionError('This promo code was just used. Please try again.');
-        }
+      if (!currentPromo || !currentPromo.isActive ||
+        (currentPromo.expiresAt && currentPromo.expiresAt <= new Date()) ||
+        (currentPromo.maxRedemptions !== null && currentPromo.redemptionCount >= currentPromo.maxRedemptions) ||
+        currentPromo.promoPlans.length === 0) {
+        throw new PromoRedemptionError('This promo code is no longer available.');
       }
 
-      return tx.order.create({
-        data: { ...orderData, status, webhookProcessed: status === 'SUCCESS', gatewayOrderId },
+      // Optimistic update — only succeeds if redemptionCount hasn't changed
+      const reserved = await prisma.promoCode.updateMany({
+        where: {
+          id: promoId,
+          isActive: true,
+          redemptionCount: currentPromo.redemptionCount, // optimistic lock
+        },
+        data: { redemptionCount: { increment: 1 } },
       });
-    }, {
-      maxWait: 10000,
-      timeout:  20000,
+      if (reserved.count !== 1) {
+        throw new PromoRedemptionError('This promo code was just used. Please try again.');
+      }
+    }
+
+    // Create the order (plain insert, no transaction)
+    return prisma.order.create({
+      data: { ...orderData, status, webhookProcessed: status === 'SUCCESS', gatewayOrderId },
     });
   }
 
   if (promoId && payablePaise === 0) {
     const freeOrderId = `promo_${Date.now()}_${randomUUID()}`;
+    let freeOrder: Awaited<ReturnType<typeof persistOrder>>;
     try {
-      const freeOrder = await persistOrder(freeOrderId, 'SUCCESS');
-      await createEntitlementsForOrder(freeOrder.id);
+      freeOrder = await persistOrder(freeOrderId, 'SUCCESS');
     } catch (err) {
       if (err instanceof PromoRedemptionError) {
         return NextResponse.json({ error: err.message }, { status: 409 });
       }
-      console.error('[orders/create] Failed to grant access for a 100% promo order:', err);
-      return NextResponse.json({ error: 'The free promo order was created but access could not be activated. Please contact support.' }, { status: 500 });
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[orders/create] Failed to create free promo order:', msg);
+      return NextResponse.json({ error: `Order creation failed: ${msg}` }, { status: 500 });
+    }
+
+    try {
+      await createEntitlementsForOrder(freeOrder.id);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[orders/create] Failed to create entitlements for free promo:', msg);
+      return NextResponse.json({ error: `Access activation failed: ${msg}` }, { status: 500 });
     }
 
     return NextResponse.json({
