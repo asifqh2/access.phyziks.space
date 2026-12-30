@@ -10,6 +10,10 @@ function getRazorpayCredentials() {
   return { keyId, keySecret };
 }
 
+export function getRazorpayKeyId() {
+  return getRazorpayCredentials().keyId;
+}
+
 function getWebhookSecret() {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET ?? '';
   if (!webhookSecret) {
